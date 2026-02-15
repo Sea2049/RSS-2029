@@ -123,6 +123,79 @@
                 </VerticalStackLayout>
             </Frame>
 
+            <!-- 阅读设置 -->
+            <Frame BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#2D2D2D}"
+                   Padding="15"
+                   CornerRadius="10">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="阅读设置"
+                           FontSize="18"
+                           FontAttributes="Bold" />
+
+                    <!-- 字体大小 -->
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Grid.Column="0"
+                               Text="字体大小"
+                               VerticalOptions="Center" />
+                        <HorizontalStackLayout Grid.Column="1"
+                                              Spacing="10">
+                            <Button Text="-"
+                                   Command="{Binding DecreaseFontSizeCommand}"
+                                   WidthRequest="40" />
+                            <Label Text="{Binding ReadingFontSize}"
+                                   VerticalOptions="Center"
+                                   WidthRequest="40"
+                                   HorizontalTextAlignment="Center" />
+                            <Button Text="+"
+                                   Command="{Binding IncreaseFontSizeCommand}"
+                                   WidthRequest="40" />
+                        </HorizontalStackLayout>
+                    </Grid>
+
+                    <!-- 行间距 -->
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Grid.Column="0"
+                               Text="行间距"
+                               VerticalOptions="Center" />
+                        <HorizontalStackLayout Grid.Column="1"
+                                              Spacing="10">
+                            <Button Text="-"
+                                   Command="{Binding DecreaseLineHeightCommand}"
+                                   WidthRequest="40" />
+                            <Label Text="{Binding ReadingLineHeight, StringFormat='{0:F1}'}"
+                                   VerticalOptions="Center"
+                                   WidthRequest="40"
+                                   HorizontalTextAlignment="Center" />
+                            <Button Text="+"
+                                   Command="{Binding IncreaseLineHeightCommand}"
+                                   WidthRequest="40" />
+                        </HorizontalStackLayout>
+                    </Grid>
+
+                    <!-- 内容宽度 -->
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Grid.Column="0"
+                               Text="内容宽度"
+                               VerticalOptions="Center" />
+                        <Picker Grid.Column="1"
+                                ItemsSource="{Binding ContentWidthOptions}"
+                                SelectedItem="{Binding SelectedContentWidth}"
+                                WidthRequest="120" />
+                    </Grid>
+
+                    <!-- 字体选择 -->
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Grid.Column="0"
+                               Text="阅读字体"
+                               VerticalOptions="Center" />
+                        <Picker Grid.Column="1"
+                                ItemsSource="{Binding FontFamilyOptions}"
+                                SelectedItem="{Binding SelectedFontFamily}"
+                                WidthRequest="150" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+
             <!-- 数据管理 -->
             <Frame BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#2D2D2D}"
                    Padding="15"

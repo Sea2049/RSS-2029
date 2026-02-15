@@ -90,6 +90,42 @@ public class SettingsService : ISettingsService
     }
 
     /// <summary>
+    /// 阅读字体大小
+    /// </summary>
+    public int ReadingFontSize
+    {
+        get => Get(nameof(ReadingFontSize), 18);
+        set => Set(nameof(ReadingFontSize), value);
+    }
+
+    /// <summary>
+    /// 阅读行间距
+    /// </summary>
+    public double ReadingLineHeight
+    {
+        get => Get(nameof(ReadingLineHeight), 1.8);
+        set => Set(nameof(ReadingLineHeight), value);
+    }
+
+    /// <summary>
+    /// 阅读内容最大宽度
+    /// </summary>
+    public int ReadingMaxWidth
+    {
+        get => Get(nameof(ReadingMaxWidth), 900);
+        set => Set(nameof(ReadingMaxWidth), value);
+    }
+
+    /// <summary>
+    /// 阅读字体
+    /// </summary>
+    public string ReadingFontFamily
+    {
+        get => Get(nameof(ReadingFontFamily), "Segoe UI");
+        set => Set(nameof(ReadingFontFamily), value);
+    }
+
+    /// <summary>
     /// 构造函数
     /// </summary>
     /// <param name="logger">日志记录器</param>

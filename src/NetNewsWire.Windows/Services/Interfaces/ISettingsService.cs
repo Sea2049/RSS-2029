@@ -62,6 +62,26 @@ public interface ISettingsService
     /// 主题模式
     /// </summary>
     AppThemeMode ThemeMode { get; set; }
+
+    /// <summary>
+    /// 阅读字体大小
+    /// </summary>
+    int ReadingFontSize { get; set; }
+
+    /// <summary>
+    /// 阅读行间距（倍数，如 1.5 表示 1.5 倍行距）
+    /// </summary>
+    double ReadingLineHeight { get; set; }
+
+    /// <summary>
+    /// 阅读内容最大宽度（像素）
+    /// </summary>
+    int ReadingMaxWidth { get; set; }
+
+    /// <summary>
+    /// 阅读字体
+    /// </summary>
+    string ReadingFontFamily { get; set; }
 }
 
 /// <summary>

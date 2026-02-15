@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Microsoft.Extensions.Logging;
 using NetNewsWire.Windows.Models.Entities;
+using NetNewsWire.Windows.Services;
 using NetNewsWire.Windows.Services.Interfaces;
 using NetNewsWire.Windows.ViewModels;
 using NetNewsWire.Windows.Views.Dialogs;
@@ -17,6 +18,7 @@ public partial class MainPage : ContentPage
     private readonly IFeedService _feedService;
     private readonly IArticleService _articleService;
     private readonly ITranslationService _translationService;
+    private readonly IShortcutService _shortcutService;
     private readonly ILogger<MainPage> _logger;
     
     /// <summary>
@@ -61,12 +63,14 @@ public partial class MainPage : ContentPage
     /// <param name="feedService">订阅源服务</param>
     /// <param name="articleService">文章服务</param>
     /// <param name="translationService">翻译服务</param>
+    /// <param name="shortcutService">快捷键服务</param>
     /// <param name="logger">日志记录器</param>
     public MainPage(
         IServiceProvider serviceProvider,
         IFeedService feedService,
         IArticleService articleService,
         ITranslationService translationService,
+        IShortcutService shortcutService,
         ILogger<MainPage> logger)
     {
         InitializeComponent();
@@ -74,6 +78,7 @@ public partial class MainPage : ContentPage
         _feedService = feedService;
         _articleService = articleService;
         _translationService = translationService;
+        _shortcutService = shortcutService;
         _logger = logger;
 
         // 绑定订阅源列表
@@ -81,6 +86,150 @@ public partial class MainPage : ContentPage
         
         // 绑定文章列表
         ArticlesCollectionView.ItemsSource = Articles;
+        
+        // 初始化快捷键
+        InitializeShortcuts();
+    }
+
+    /// <summary>
+    /// 初始化快捷键
+    /// </summary>
+    private void InitializeShortcuts()
+    {
+        _shortcutService.ShortcutTriggered += OnShortcutTriggered;
+    }
+
+    /// <summary>
+    /// 快捷键触发处理
+    /// </summary>
+    private async void OnShortcutTriggered(object? sender, ShortcutEventArgs e)
+    {
+        try
+        {
+            switch (e.Key)
+            {
+                case "Refresh":
+                    OnRefreshAllClicked(null, EventArgs.Empty);
+                    break;
+                case "MarkAllRead":
+                    OnMarkAllArticlesReadClicked(null, EventArgs.Empty);
+                    break;
+                case "AddFeed":
+                    OnAddFeedClicked(null, EventArgs.Empty);
+                    break;
+                case "Search":
+                    OnSearchClicked(null, EventArgs.Empty);
+                    break;
+                case "Settings":
+                    OnSettingsClicked(null, EventArgs.Empty);
+                    break;
+                case "NextArticle":
+                    NavigateToNextArticle();
+                    break;
+                case "PrevArticle":
+                    NavigateToPrevArticle();
+                    break;
+                case "ToggleRead":
+                    await ToggleCurrentArticleReadAsync();
+                    break;
+                case "ToggleStar":
+                    await ToggleCurrentArticleStarAsync();
+                    break;
+                case "OpenInBrowser":
+                    await OpenCurrentArticleInBrowserAsync();
+                    break;
+                case "FullScreen":
+                    OnFullScreenArticle(null, EventArgs.Empty);
+                    break;
+                case "Translate":
+                    OnTranslateArticle(null, EventArgs.Empty);
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "快捷键处理失败: {Key}", e.Key);
+        }
+    }
+
+    /// <summary>
+    /// 导航到下一篇文章
+    /// </summary>
+    private void NavigateToNextArticle()
+    {
+        if (Articles.Count == 0) return;
+        
+        var currentIndex = Articles.IndexOf(_selectedArticle);
+        if (currentIndex < Articles.Count - 1)
+        {
+            ArticlesCollectionView.SelectedItem = Articles[currentIndex + 1];
+        }
+    }
+
+    /// <summary>
+    /// 导航到上一篇文章
+    /// </summary>
+    private void NavigateToPrevArticle()
+    {
+        if (Articles.Count == 0) return;
+        
+        var currentIndex = Articles.IndexOf(_selectedArticle);
+        if (currentIndex > 0)
+        {
+            ArticlesCollectionView.SelectedItem = Articles[currentIndex - 1];
+        }
+    }
+
+    /// <summary>
+    /// 切换当前文章已读状态
+    /// </summary>
+    private async Task ToggleCurrentArticleReadAsync()
+    {
+        if (_selectedArticle == null) return;
+        
+        if (_selectedArticle.IsRead)
+        {
+            await _articleService.MarkAsUnreadAsync(_selectedArticle.Id);
+            _selectedArticle.IsRead = false;
+        }
+        else
+        {
+            await _articleService.MarkAsReadAsync(_selectedArticle.Id);
+            _selectedArticle.IsRead = true;
+        }
+    }
+
+    /// <summary>
+    /// 切换当前文章收藏状态
+    /// </summary>
+    private async Task ToggleCurrentArticleStarAsync()
+    {
+        if (_selectedArticle == null) return;
+        
+        var result = await _articleService.ToggleStarAsync(_selectedArticle.Id);
+        if (result.IsSuccess)
+        {
+            _selectedArticle.IsStarred = result.Value;
+            await UpdateStarredCountAsync();
+        }
+    }
+
+    /// <summary>
+    /// 在浏览器中打开当前文章
+    /// </summary>
+    private async Task OpenCurrentArticleInBrowserAsync()
+    {
+        if (_selectedArticle == null || string.IsNullOrEmpty(_selectedArticle.Link)) return;
+        
+        try
+        {
+            var uri = new Uri(_selectedArticle.Link);
+            await Browser.Default.OpenAsync(uri, BrowserLaunchMode.SystemPreferred);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "打开浏览器失败");
+        }
     }
 
     /// <summary>
@@ -91,6 +240,28 @@ public partial class MainPage : ContentPage
         base.OnAppearing();
         await LoadFeedsAsync();
         await UpdateStarredCountAsync();
+        
+        // 初始化快捷键服务
+        _shortcutService.Initialize();
+    }
+
+    /// <summary>
+    /// 处理键盘按键
+    /// </summary>
+    protected override bool OnBackButtonPressed()
+    {
+        return base.OnBackButtonPressed();
+    }
+
+    /// <summary>
+    /// 键盘按下事件处理
+    /// </summary>
+    public void OnKeyPressed(string key, bool ctrl, bool shift, bool alt)
+    {
+        if (_shortcutService is ShortcutService shortcutService)
+        {
+            shortcutService.HandleKeyPress(key, ctrl, shift, alt);
+        }
     }
 
     /// <summary>
@@ -563,6 +734,9 @@ public partial class MainPage : ContentPage
         var textColor = isDarkTheme ? "#E0E0E0" : "#333333";
         var linkColor = isDarkTheme ? "#6CB4EE" : "#0D6EFD";
         
+        // 处理图片路径 - 将相对路径转换为绝对路径
+        content = ProcessImageUrls(content);
+        
         return $@"<!DOCTYPE html>
 <html>
 <head>
@@ -585,6 +759,10 @@ public partial class MainPage : ContentPage
             height: auto;
             display: block;
             margin: 10px 0;
+            border-radius: 8px;
+        }}
+        img.error {{
+            display: none;
         }}
         a {{
             color: {linkColor};
@@ -606,11 +784,94 @@ public partial class MainPage : ContentPage
             color: {(isDarkTheme ? "#AAAAAA" : "#666666")};
         }}
     </style>
+    <script>
+        // 图片加载错误处理
+        function handleImageError(img) {{
+            img.classList.add('error');
+            console.log('Image failed to load: ' + img.src);
+        }}
+    </script>
 </head>
 <body>
 {content}
 </body>
 </html>";
+    }
+
+    /// <summary>
+    /// 处理文章内容中的图片 URL
+    /// 将相对路径转换为绝对路径
+    /// </summary>
+    /// <param name="content">文章内容</param>
+    /// <returns>处理后的内容</returns>
+    private string ProcessImageUrls(string content)
+    {
+        if (string.IsNullOrEmpty(content) || _selectedArticle == null)
+            return content;
+
+        try
+        {
+            // 获取文章的基础 URL
+            var baseUrl = _selectedArticle.Link;
+            if (string.IsNullOrEmpty(baseUrl))
+                return content;
+
+            var baseUri = new Uri(baseUrl);
+            var baseHost = $"{baseUri.Scheme}://{baseUri.Host}";
+
+            // 使用正则表达式查找所有 img 标签的 src 属性
+            var imgRegex = new System.Text.RegularExpressions.Regex(
+                @"<img[^>]+src=[""']([^""']+)[""'][^>]*/?>",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+            content = imgRegex.Replace(content, match =>
+            {
+                var src = match.Groups[1].Value;
+                
+                // 如果已经是绝对 URL，保持不变
+                if (src.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                    src.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
+                    src.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+                {
+                    return match.Value.Replace(src, $"{src}\" onerror=\"handleImageError(this)\"");
+                }
+
+                // 处理以 // 开头的协议相对 URL
+                if (src.StartsWith("//"))
+                {
+                    var absoluteUrl = $"{baseUri.Scheme}:{src}";
+                    return match.Value.Replace(src, $"{absoluteUrl}\" onerror=\"handleImageError(this)\"");
+                }
+
+                // 处理以 / 开头的绝对路径
+                if (src.StartsWith("/"))
+                {
+                    var absoluteUrl = $"{baseHost}{src}";
+                    return match.Value.Replace(src, $"{absoluteUrl}\" onerror=\"handleImageError(this)\"");
+                }
+
+                // 处理相对路径（如 images/... 或 ./images/...）
+                var articlePath = baseUri.AbsolutePath;
+                var lastSlashIndex = articlePath.LastIndexOf('/');
+                var articleDir = lastSlashIndex > 0 ? articlePath.Substring(0, lastSlashIndex + 1) : "/";
+                
+                // 移除开头的 ./
+                if (src.StartsWith("./"))
+                {
+                    src = src.Substring(2);
+                }
+
+                var absolutePath = articleDir + src;
+                var absoluteUrl2 = $"{baseHost}{absolutePath}";
+                return match.Value.Replace(match.Groups[1].Value, $"{absoluteUrl2}\" onerror=\"handleImageError(this)\"");
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "处理图片 URL 失败");
+        }
+
+        return content;
     }
     
     /// <summary>
@@ -950,6 +1211,100 @@ public partial class MainPage : ContentPage
     }
 
     /// <summary>
+    /// 分享文章链接
+    /// </summary>
+    private async void OnShareArticleClicked(object? sender, EventArgs e)
+    {
+        if (sender is MenuFlyoutItem item && item.CommandParameter is Article article)
+        {
+            try
+            {
+                var shareService = _serviceProvider.GetService<IShareService>();
+                if (shareService == null)
+                {
+                    await DisplayAlert("错误", "分享服务未初始化", "确定");
+                    return;
+                }
+
+                var result = await shareService.ShareLinkAsync(article);
+                if (!result.IsSuccess)
+                {
+                    await DisplayAlert("分享失败", result.Error ?? "未知错误", "确定");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "分享文章失败");
+                await DisplayAlert("错误", $"分享失败: {ex.Message}", "确定");
+            }
+        }
+    }
+
+    /// <summary>
+    /// 复制文章链接
+    /// </summary>
+    private async void OnCopyArticleLinkClicked(object? sender, EventArgs e)
+    {
+        if (sender is MenuFlyoutItem item && item.CommandParameter is Article article)
+        {
+            try
+            {
+                var shareService = _serviceProvider.GetService<IShareService>();
+                if (shareService == null)
+                {
+                    await DisplayAlert("错误", "分享服务未初始化", "确定");
+                    return;
+                }
+
+                var result = await shareService.CopyLinkAsync(article);
+                if (result.IsSuccess)
+                {
+                    await DisplayAlert("成功", "链接已复制到剪贴板", "确定");
+                }
+                else
+                {
+                    await DisplayAlert("复制失败", result.Error ?? "未知错误", "确定");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "复制链接失败");
+                await DisplayAlert("错误", $"复制失败: {ex.Message}", "确定");
+            }
+        }
+    }
+
+    /// <summary>
+    /// 通过邮件分享文章
+    /// </summary>
+    private async void OnShareViaEmailClicked(object? sender, EventArgs e)
+    {
+        if (sender is MenuFlyoutItem item && item.CommandParameter is Article article)
+        {
+            try
+            {
+                var shareService = _serviceProvider.GetService<IShareService>();
+                if (shareService == null)
+                {
+                    await DisplayAlert("错误", "分享服务未初始化", "确定");
+                    return;
+                }
+
+                var result = await shareService.ShareViaEmailAsync(article);
+                if (!result.IsSuccess)
+                {
+                    await DisplayAlert("分享失败", result.Error ?? "未知错误", "确定");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "邮件分享失败");
+                await DisplayAlert("错误", $"分享失败: {ex.Message}", "确定");
+            }
+        }
+    }
+
+    /// <summary>
     /// 全屏阅读文章
     /// </summary>
     private async void OnFullScreenArticle(object? sender, EventArgs e)
@@ -959,8 +1314,11 @@ public partial class MainPage : ContentPage
 
         try
         {
-            // 传递翻译后的内容（如果有）和翻译服务
-            var fullScreenPage = new ArticleFullScreenPage(_selectedArticle, _translatedContent, _translationService);
+            // 获取设置服务
+            var settingsService = _serviceProvider.GetService<ISettingsService>();
+            
+            // 传递翻译后的内容（如果有）、翻译服务和设置服务
+            var fullScreenPage = new ArticleFullScreenPage(_selectedArticle, _translatedContent, _translationService, settingsService);
             fullScreenPage.ArticleStarred += async (s, article) =>
             {
                 var result = await _articleService.ToggleStarAsync(article.Id);

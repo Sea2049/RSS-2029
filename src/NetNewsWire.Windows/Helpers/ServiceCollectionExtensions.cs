@@ -164,6 +164,12 @@ public static class ServiceCollectionExtensions
             client.DefaultRequestHeaders.UserAgent.ParseAdd("NetNewsWire-Windows/1.0");
         });
 
+        // 注册快捷键服务
+        services.AddSingleton<IShortcutService, ShortcutService>();
+
+        // 注册分享服务
+        services.AddSingleton<IShareService, ShareService>();
+
         // 注册 Windows 平台特定的启动管理服务
         services.AddSingleton<WindowsStartupService>();
 

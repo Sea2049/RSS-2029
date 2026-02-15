@@ -127,6 +127,40 @@ public partial class SettingsViewModel : ObservableObject
     private int _downloadProgress;
 
     /// <summary>
+    /// 阅读字体大小
+    /// </summary>
+    [ObservableProperty]
+    private int _readingFontSize;
+
+    /// <summary>
+    /// 阅读行间距
+    /// </summary>
+    [ObservableProperty]
+    private double _readingLineHeight;
+
+    /// <summary>
+    /// 内容宽度选项
+    /// </summary>
+    public ObservableCollection<string> ContentWidthOptions { get; } = new() { "窄 (600px)", "中 (800px)", "宽 (1000px)", "全宽" };
+
+    /// <summary>
+    /// 选择的内容宽度
+    /// </summary>
+    [ObservableProperty]
+    private string _selectedContentWidth = "中 (800px)";
+
+    /// <summary>
+    /// 字体选项
+    /// </summary>
+    public ObservableCollection<string> FontFamilyOptions { get; } = new() { "Segoe UI", "微软雅黑", "宋体", "楷体", "Arial", "Georgia", "Times New Roman" };
+
+    /// <summary>
+    /// 选择的字体
+    /// </summary>
+    [ObservableProperty]
+    private string _selectedFontFamily = "Segoe UI";
+
+    /// <summary>
     /// 构造函数
     /// </summary>
     /// <param name="settingsService">设置服务</param>
@@ -182,6 +216,19 @@ public partial class SettingsViewModel : ObservableObject
             "Author" => "作者",
             _ => "发布时间"
         };
+        
+        // 加载阅读设置
+        ReadingFontSize = _settingsService.ReadingFontSize;
+        ReadingLineHeight = _settingsService.ReadingLineHeight;
+        SelectedFontFamily = _settingsService.ReadingFontFamily;
+        SelectedContentWidth = _settingsService.ReadingMaxWidth switch
+        {
+            600 => "窄 (600px)",
+            1000 => "宽 (1000px)",
+            int.MaxValue => "全宽",
+            _ => "中 (800px)"
+        };
+        
         AppVersion = _updateService.GetCurrentVersion().ToString();
         DataStorageLocation = _dataManagementService.GetDataStorageLocation();
     }
@@ -530,5 +577,79 @@ public partial class SettingsViewModel : ObservableObject
             IsDownloadingUpdate = false;
             DownloadProgress = 0;
         }
+    }
+
+    /// <summary>
+    /// 增加字体大小
+    /// </summary>
+    [RelayCommand]
+    private void IncreaseFontSize()
+    {
+        if (ReadingFontSize < 32)
+        {
+            ReadingFontSize += 2;
+            _settingsService.ReadingFontSize = ReadingFontSize;
+        }
+    }
+
+    /// <summary>
+    /// 减小字体大小
+    /// </summary>
+    [RelayCommand]
+    private void DecreaseFontSize()
+    {
+        if (ReadingFontSize > 12)
+        {
+            ReadingFontSize -= 2;
+            _settingsService.ReadingFontSize = ReadingFontSize;
+        }
+    }
+
+    /// <summary>
+    /// 增加行间距
+    /// </summary>
+    [RelayCommand]
+    private void IncreaseLineHeight()
+    {
+        if (ReadingLineHeight < 3.0)
+        {
+            ReadingLineHeight += 0.2;
+            _settingsService.ReadingLineHeight = ReadingLineHeight;
+        }
+    }
+
+    /// <summary>
+    /// 减小行间距
+    /// </summary>
+    [RelayCommand]
+    private void DecreaseLineHeight()
+    {
+        if (ReadingLineHeight > 1.2)
+        {
+            ReadingLineHeight -= 0.2;
+            _settingsService.ReadingLineHeight = ReadingLineHeight;
+        }
+    }
+
+    /// <summary>
+    /// 内容宽度变化处理
+    /// </summary>
+    partial void OnSelectedContentWidthChanged(string value)
+    {
+        _settingsService.ReadingMaxWidth = value switch
+        {
+            "窄 (600px)" => 600,
+            "宽 (1000px)" => 1000,
+            "全宽" => int.MaxValue,
+            _ => 800
+        };
+    }
+
+    /// <summary>
+    /// 字体变化处理
+    /// </summary>
+    partial void OnSelectedFontFamilyChanged(string value)
+    {
+        _settingsService.ReadingFontFamily = value;
     }
 }

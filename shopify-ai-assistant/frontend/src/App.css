@@ -58,7 +58,8 @@ body {
   color: #3b82f6;
 }
 
-.navbar-nav a.active {
+.navbar-nav a.active,
+.navbar-nav a[aria-current="page"] {
   color: #3b82f6;
   border-bottom-color: #3b82f6;
 }
@@ -118,6 +119,23 @@ body {
 .page-placeholder h1 {
   color: #111827;
   margin-bottom: 16px;
+}
+
+/* Focus visible for accessibility */
+:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Responsive */

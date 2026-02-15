@@ -417,18 +417,23 @@ public class RssParser : IRssParser
                 var xml = stringWriter.ToString();
                 _logger.LogDebug("WriteTo result: {Xml}", xml?.Substring(0, Math.Min(100, xml?.Length ?? 0)));
                 
-                // 从 XML 中提取文本内容
-                // 格式可能是 <content type="text">实际内容</content> 或 <content>实际内容</content>
+                // 从 XML 中提取内容
+                // 格式可能是 <content type="html">HTML内容</content> 或 <content>内容</content>
                 if (!string.IsNullOrEmpty(xml))
                 {
-                    // 尝试提取标签之间的内容
-                    var match = System.Text.RegularExpressions.Regex.Match(xml, @">([^<]+)</");
-                    if (match.Success && !string.IsNullOrEmpty(match.Groups[1].Value))
+                    // 尝试提取 <content>...</content> 标签之间的所有内容（包括 HTML）
+                    var contentMatch = System.Text.RegularExpressions.Regex.Match(xml, @"<content[^>]*>(.*?)</content>", System.Text.RegularExpressions.RegexOptions.Singleline | System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                    if (contentMatch.Success && !string.IsNullOrEmpty(contentMatch.Groups[1].Value))
                     {
-                        return match.Groups[1].Value;
+                        var extractedContent = contentMatch.Groups[1].Value;
+                        // 解码 XML 实体
+                        extractedContent = extractedContent.Replace("&lt;", "<").Replace("&gt;", ">").Replace("&amp;", "&").Replace("&quot;", "\"").Replace("&apos;", "'");
+                        _logger.LogDebug("Extracted content from content tag: {Length}", extractedContent.Length);
+                        return extractedContent;
                     }
-                    // 如果无法提取，返回去除标签后的内容
-                    var text = System.Text.RegularExpressions.Regex.Replace(xml, "<[^>]+>", "");
+                    
+                    // 如果无法提取，返回去除外层标签后的内容
+                    var text = System.Text.RegularExpressions.Regex.Replace(xml, "^<[^>]+>|</[^>]+>$", "");
                     if (!string.IsNullOrEmpty(text))
                     {
                         return text;
@@ -454,7 +459,12 @@ public class RssParser : IRssParser
                 {
                     var reader = extension.GetReader();
                     reader.Read();
-                    return reader.ReadInnerXml();
+                    var encodedContent = reader.ReadInnerXml();
+                    if (!string.IsNullOrEmpty(encodedContent))
+                    {
+                        _logger.LogDebug("Using content:encoded: {Length}", encodedContent.Length);
+                        return encodedContent;
+                    }
                 }
             }
             catch

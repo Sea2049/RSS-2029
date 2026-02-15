@@ -12,6 +12,7 @@ public partial class ArticleFullScreenPage : ContentPage
     private readonly Article _article;
     private readonly string? _translatedContent;
     private readonly ITranslationService? _translationService;
+    private readonly ISettingsService? _settingsService;
     private string? _originalContent;
     private bool _isShowingTranslation;
 
@@ -21,12 +22,14 @@ public partial class ArticleFullScreenPage : ContentPage
     /// <param name="article">要显示的文章</param>
     /// <param name="translatedContent">翻译后的内容（可选）</param>
     /// <param name="translationService">翻译服务（可选）</param>
-    public ArticleFullScreenPage(Article article, string? translatedContent = null, ITranslationService? translationService = null)
+    /// <param name="settingsService">设置服务（可选）</param>
+    public ArticleFullScreenPage(Article article, string? translatedContent = null, ITranslationService? translationService = null, ISettingsService? settingsService = null)
     {
         InitializeComponent();
         _article = article;
         _translatedContent = translatedContent;
         _translationService = translationService;
+        _settingsService = settingsService;
         
         // 保存原始内容
         _originalContent = article.Content ?? article.Summary ?? "无内容";
@@ -62,7 +65,6 @@ public partial class ArticleFullScreenPage : ContentPage
                 var htmlContent = GenerateHtmlContent(_article.Title, _originalContent);
                 ArticleWebView.Source = new HtmlWebViewSource { Html = htmlContent };
                 _isShowingTranslation = false;
-                await DisplayAlert("提示", "已切换回原文", "确定");
                 return;
             }
 
@@ -73,13 +75,17 @@ public partial class ArticleFullScreenPage : ContentPage
                 return;
             }
 
-            // 显示加载提示
-            await DisplayAlert("翻译", "正在翻译文章，请稍候...", "确定");
+            // 在 WebView 中显示加载状态
+            var loadingHtml = GenerateLoadingHtml("正在翻译文章，请稍候...");
+            ArticleWebView.Source = new HtmlWebViewSource { Html = loadingHtml };
 
             // 执行翻译
             var contentToTranslate = _article.Content ?? _article.Summary ?? "";
             if (string.IsNullOrWhiteSpace(contentToTranslate))
             {
+                // 恢复原文显示
+                var originalHtml = GenerateHtmlContent(_article.Title, _originalContent ?? "无内容");
+                ArticleWebView.Source = new HtmlWebViewSource { Html = originalHtml };
                 await DisplayAlert("错误", "文章内容为空", "确定");
                 return;
             }
@@ -91,17 +97,80 @@ public partial class ArticleFullScreenPage : ContentPage
                 var htmlContent = GenerateHtmlContent(_article.Title, result.Value);
                 ArticleWebView.Source = new HtmlWebViewSource { Html = htmlContent };
                 _isShowingTranslation = true;
-                await DisplayAlert("成功", "文章翻译完成", "确定");
+                // 翻译成功，不显示弹窗，直接显示结果
             }
             else
             {
+                // 翻译失败，恢复原文显示
+                var originalHtml = GenerateHtmlContent(_article.Title, _originalContent ?? "无内容");
+                ArticleWebView.Source = new HtmlWebViewSource { Html = originalHtml };
                 await DisplayAlert("错误", $"翻译失败: {result.Error}", "确定");
             }
         }
         catch (Exception ex)
         {
+            // 异常时恢复原文显示
+            var originalHtml = GenerateHtmlContent(_article.Title, _originalContent ?? "无内容");
+            ArticleWebView.Source = new HtmlWebViewSource { Html = originalHtml };
             await DisplayAlert("错误", $"翻译异常: {ex.Message}", "确定");
         }
+    }
+
+    /// <summary>
+    /// 生成加载中的 HTML 页面
+    /// </summary>
+    /// <param name="message">加载消息</param>
+    /// <returns>HTML 字符串</returns>
+    private string GenerateLoadingHtml(string message)
+    {
+        var isDarkTheme = Application.Current?.RequestedTheme == AppTheme.Dark;
+        var backgroundColor = isDarkTheme ? "#1E1E1E" : "#FFFFFF";
+        var textColor = isDarkTheme ? "#E0E0E0" : "#333333";
+        
+        return $@"<!DOCTYPE html>
+<html>
+<head>
+    <meta charset=""UTF-8"">
+    <style>
+        body {{
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: {backgroundColor};
+            color: {textColor};
+        }}
+        .loader {{
+            text-align: center;
+        }}
+        .spinner {{
+            border: 4px solid {(isDarkTheme ? "#404040" : "#E0E0E0")};
+            border-top: 4px solid #9C27B0;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }}
+        @keyframes spin {{
+            0% {{ transform: rotate(0deg); }}
+            100% {{ transform: rotate(360deg); }}
+        }}
+        p {{
+            font-size: 16px;
+            margin: 0;
+        }}
+    </style>
+</head>
+<body>
+    <div class=""loader"">
+        <div class=""spinner""></div>
+        <p>{message}</p>
+    </div>
+</body>
+</html>";
     }
 
     /// <summary>
@@ -119,6 +188,18 @@ public partial class ArticleFullScreenPage : ContentPage
         var textColor = isDarkTheme ? "#E0E0E0" : "#333333";
         var linkColor = isDarkTheme ? "#6CB4EE" : "#0D6EFD";
         
+        // 获取阅读设置
+        var fontSize = _settingsService?.ReadingFontSize ?? 18;
+        var lineHeight = _settingsService?.ReadingLineHeight ?? 1.8;
+        var maxWidth = _settingsService?.ReadingMaxWidth ?? 900;
+        var fontFamily = _settingsService?.ReadingFontFamily ?? "Segoe UI";
+        
+        // 处理全宽
+        var maxWidthStyle = maxWidth == int.MaxValue ? "100%" : $"{maxWidth}px";
+        
+        // 处理图片路径
+        content = ProcessImageUrls(content);
+        
         return $@"<!DOCTYPE html>
 <html>
 <head>
@@ -126,18 +207,18 @@ public partial class ArticleFullScreenPage : ContentPage
     <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
     <style>
         body {{
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            font-size: 18px;
-            line-height: 1.8;
+            font-family: '{fontFamily}', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: {fontSize}px;
+            line-height: {lineHeight};
             color: {textColor};
             background-color: {backgroundColor};
             margin: 0;
             padding: 30px 40px;
-            max-width: 900px;
+            max-width: {maxWidthStyle};
             margin: 0 auto;
         }}
         h1 {{
-            font-size: 28px;
+            font-size: {fontSize + 10}px;
             margin-bottom: 20px;
             line-height: 1.3;
         }}
@@ -154,6 +235,9 @@ public partial class ArticleFullScreenPage : ContentPage
             display: block;
             margin: 20px 0;
             border-radius: 8px;
+        }}
+        img.error {{
+            display: none;
         }}
         a {{
             color: {linkColor};
@@ -181,6 +265,13 @@ public partial class ArticleFullScreenPage : ContentPage
             margin: 15px 0;
         }}
     </style>
+    <script>
+        // 图片加载错误处理
+        function handleImageError(img) {{
+            img.classList.add('error');
+            console.log('Image failed to load: ' + img.src);
+        }}
+    </script>
 </head>
 <body>
     <h1>{System.Web.HttpUtility.HtmlEncode(title)}</h1>
@@ -191,6 +282,83 @@ public partial class ArticleFullScreenPage : ContentPage
     {content}
 </body>
 </html>";
+    }
+
+    /// <summary>
+    /// 处理文章内容中的图片 URL
+    /// 将相对路径转换为绝对路径
+    /// </summary>
+    /// <param name="content">文章内容</param>
+    /// <returns>处理后的内容</returns>
+    private string ProcessImageUrls(string content)
+    {
+        if (string.IsNullOrEmpty(content) || _article == null)
+            return content;
+
+        try
+        {
+            // 获取文章的基础 URL
+            var baseUrl = _article.Link;
+            if (string.IsNullOrEmpty(baseUrl))
+                return content;
+
+            var baseUri = new Uri(baseUrl);
+            var baseHost = $"{baseUri.Scheme}://{baseUri.Host}";
+
+            // 使用正则表达式查找所有 img 标签的 src 属性
+            var imgRegex = new System.Text.RegularExpressions.Regex(
+                @"<img[^>]+src=[""']([^""']+)[""'][^>]*/?>",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+            content = imgRegex.Replace(content, match =>
+            {
+                var src = match.Groups[1].Value;
+                
+                // 如果已经是绝对 URL，保持不变
+                if (src.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                    src.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
+                    src.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+                {
+                    return match.Value.Replace(src, $"{src}\" onerror=\"handleImageError(this)\"");
+                }
+
+                // 处理以 // 开头的协议相对 URL
+                if (src.StartsWith("//"))
+                {
+                    var absoluteUrl = $"{baseUri.Scheme}:{src}";
+                    return match.Value.Replace(src, $"{absoluteUrl}\" onerror=\"handleImageError(this)\"");
+                }
+
+                // 处理以 / 开头的绝对路径
+                if (src.StartsWith("/"))
+                {
+                    var absoluteUrl = $"{baseHost}{src}";
+                    return match.Value.Replace(src, $"{absoluteUrl}\" onerror=\"handleImageError(this)\"");
+                }
+
+                // 处理相对路径（如 images/... 或 ./images/...）
+                var articlePath = baseUri.AbsolutePath;
+                var lastSlashIndex = articlePath.LastIndexOf('/');
+                var articleDir = lastSlashIndex > 0 ? articlePath.Substring(0, lastSlashIndex + 1) : "/";
+                
+                // 移除开头的 ./
+                if (src.StartsWith("./"))
+                {
+                    src = src.Substring(2);
+                }
+
+                var absolutePath = articleDir + src;
+                var absoluteUrl2 = $"{baseHost}{absolutePath}";
+                return match.Value.Replace(match.Groups[1].Value, $"{absoluteUrl2}\" onerror=\"handleImageError(this)\"");
+            });
+        }
+        catch (Exception ex)
+        {
+            // 静默处理错误
+            System.Diagnostics.Debug.WriteLine($"处理图片 URL 失败: {ex.Message}");
+        }
+
+        return content;
     }
 
     /// <summary>

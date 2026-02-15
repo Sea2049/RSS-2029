@@ -5,7 +5,8 @@
              Title="NetNewsWire"
              xmlns:viewmodels="clr-namespace:NetNewsWire.Windows.ViewModels"
              xmlns:models="clr-namespace:NetNewsWire.Windows.Models.Entities"
-             xmlns:converters="clr-namespace:NetNewsWire.Windows.Converters">
+             xmlns:converters="clr-namespace:NetNewsWire.Windows.Converters"
+             x:Name="ThisPage">
 
     <ContentPage.Resources>
         <!-- 转换器 -->
@@ -121,6 +122,35 @@
                                         CommandParameter="{Binding .}">
                             <MenuFlyoutItem.IconImageSource>
                                 <FontImageSource Glyph="&#xE734;"
+                                                 FontFamily="Segoe MDL2 Assets" />
+                            </MenuFlyoutItem.IconImageSource>
+                        </MenuFlyoutItem>
+                        
+                        <MenuFlyoutSeparator />
+                        
+                        <MenuFlyoutItem Text="分享链接"
+                                        Clicked="OnShareArticleClicked"
+                                        CommandParameter="{Binding .}">
+                            <MenuFlyoutItem.IconImageSource>
+                                <FontImageSource Glyph="&#xE72D;"
+                                                 FontFamily="Segoe MDL2 Assets" />
+                            </MenuFlyoutItem.IconImageSource>
+                        </MenuFlyoutItem>
+                        
+                        <MenuFlyoutItem Text="复制链接"
+                                        Clicked="OnCopyArticleLinkClicked"
+                                        CommandParameter="{Binding .}">
+                            <MenuFlyoutItem.IconImageSource>
+                                <FontImageSource Glyph="&#xE8C8;"
+                                                 FontFamily="Segoe MDL2 Assets" />
+                            </MenuFlyoutItem.IconImageSource>
+                        </MenuFlyoutItem>
+                        
+                        <MenuFlyoutItem Text="通过邮件分享"
+                                        Clicked="OnShareViaEmailClicked"
+                                        CommandParameter="{Binding .}">
+                            <MenuFlyoutItem.IconImageSource>
+                                <FontImageSource Glyph="&#xE715;"
                                                  FontFamily="Segoe MDL2 Assets" />
                             </MenuFlyoutItem.IconImageSource>
                         </MenuFlyoutItem>
