@@ -1,0 +1,499 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="NetNewsWire.Windows.MainPage"
+             Title="NetNewsWire"
+             xmlns:viewmodels="clr-namespace:NetNewsWire.Windows.ViewModels"
+             xmlns:models="clr-namespace:NetNewsWire.Windows.Models.Entities"
+             xmlns:converters="clr-namespace:NetNewsWire.Windows.Converters">
+
+    <ContentPage.Resources>
+        <!-- 转换器 -->
+        <converters:GreaterThanZeroConverter x:Key="GreaterThanZeroConverter" />
+        <converters:StringToBoolConverter x:Key="StringToBoolConverter" />
+        <converters:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+        <converters:ReadStateColorConverter x:Key="ReadStateColorConverter" />
+        <converters:HtmlToTextConverter x:Key="HtmlToTextConverter" />
+        
+        <!-- 订阅源列表项模板 -->
+        <DataTemplate x:Key="FeedItemTemplate" x:DataType="models:Feed">
+            <Grid Padding="10,8"
+                  ColumnDefinitions="Auto, *, Auto">
+                
+                <!-- 右键菜单 -->
+                <FlyoutBase.ContextFlyout>
+                    <MenuFlyout>
+                        <MenuFlyoutItem Text="刷新"
+                                        Clicked="OnRefreshFeedClicked"
+                                        CommandParameter="{Binding .}">
+                            <MenuFlyoutItem.IconImageSource>
+                                <FontImageSource Glyph="&#xE72C;"
+                                                 FontFamily="Segoe MDL2 Assets" />
+                            </MenuFlyoutItem.IconImageSource>
+                        </MenuFlyoutItem>
+                        
+                        <MenuFlyoutItem Text="标记全部已读"
+                                        Clicked="OnMarkAllReadClicked"
+                                        CommandParameter="{Binding .}">
+                            <MenuFlyoutItem.IconImageSource>
+                                <FontImageSource Glyph="&#xE73E;"
+                                                 FontFamily="Segoe MDL2 Assets" />
+                            </MenuFlyoutItem.IconImageSource>
+                        </MenuFlyoutItem>
+                        
+                        <MenuFlyoutSeparator />
+                        
+                        <MenuFlyoutItem Text="编辑"
+                                        Clicked="OnEditFeedClicked"
+                                        CommandParameter="{Binding .}">
+                            <MenuFlyoutItem.IconImageSource>
+                                <FontImageSource Glyph="&#xE70F;"
+                                                 FontFamily="Segoe MDL2 Assets" />
+                            </MenuFlyoutItem.IconImageSource>
+                        </MenuFlyoutItem>
+                        
+                        <MenuFlyoutItem Text="删除"
+                                        Clicked="OnDeleteFeedClicked"
+                                        CommandParameter="{Binding .}">
+                            <MenuFlyoutItem.IconImageSource>
+                                <FontImageSource Glyph="&#xE74D;"
+                                                 FontFamily="Segoe MDL2 Assets"
+                                                 Color="#DC3545" />
+                            </MenuFlyoutItem.IconImageSource>
+                        </MenuFlyoutItem>
+                    </MenuFlyout>
+                </FlyoutBase.ContextFlyout>
+                
+                <!-- 未读计数徽章 -->
+                <Border Grid.Column="0"
+                        BackgroundColor="#0D6EFD"
+                        Padding="6,2"
+                        StrokeShape="RoundRectangle 8"
+                        Margin="0,0,8,0"
+                        IsVisible="{Binding UnreadCount, Converter={StaticResource GreaterThanZeroConverter}}">
+                    <Label Text="{Binding UnreadCount}"
+                           TextColor="White"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+                
+                <!-- 订阅源标题 -->
+                <Label Grid.Column="1"
+                       Text="{Binding Title}"
+                       FontSize="14"
+                       VerticalOptions="Center"
+                       LineBreakMode="TailTruncation"
+                       MaxLines="1" />
+                
+                <!-- 错误指示器 -->
+                <Label Grid.Column="2"
+                       Text="!"
+                       TextColor="#DC3545"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       Margin="5,0,0,0"
+                       IsVisible="{Binding LastError, Converter={StaticResource StringToBoolConverter}}" />
+                
+            </Grid>
+        </DataTemplate>
+        
+        <!-- 文章列表项模板 -->
+        <DataTemplate x:Key="ArticleItemTemplate" x:DataType="models:Article">
+            <Grid Padding="12,10"
+                  ColumnDefinitions="Auto, *">
+                
+                <!-- 右键菜单 -->
+                <FlyoutBase.ContextFlyout>
+                    <MenuFlyout>
+                        <MenuFlyoutItem Text="标记已读/未读"
+                                        Clicked="OnToggleArticleReadClicked"
+                                        CommandParameter="{Binding .}">
+                            <MenuFlyoutItem.IconImageSource>
+                                <FontImageSource Glyph="&#xE73E;"
+                                                 FontFamily="Segoe MDL2 Assets" />
+                            </MenuFlyoutItem.IconImageSource>
+                        </MenuFlyoutItem>
+                        
+                        <MenuFlyoutItem Text="收藏/取消收藏"
+                                        Clicked="OnToggleArticleStarClicked"
+                                        CommandParameter="{Binding .}">
+                            <MenuFlyoutItem.IconImageSource>
+                                <FontImageSource Glyph="&#xE734;"
+                                                 FontFamily="Segoe MDL2 Assets" />
+                            </MenuFlyoutItem.IconImageSource>
+                        </MenuFlyoutItem>
+                        
+                        <MenuFlyoutSeparator />
+                        
+                        <MenuFlyoutItem Text="在浏览器中打开"
+                                        Clicked="OnOpenInBrowserClicked"
+                                        CommandParameter="{Binding .}">
+                            <MenuFlyoutItem.IconImageSource>
+                                <FontImageSource Glyph="&#xE774;"
+                                                 FontFamily="Segoe MDL2 Assets" />
+                            </MenuFlyoutItem.IconImageSource>
+                        </MenuFlyoutItem>
+                    </MenuFlyout>
+                </FlyoutBase.ContextFlyout>
+                
+                <!-- 未读指示器 -->
+                <Border Grid.Column="0"
+                        WidthRequest="4"
+                        BackgroundColor="#0D6EFD"
+                        Margin="0,0,10,0"
+                        IsVisible="{Binding IsRead, Converter={StaticResource InvertedBoolConverter}}" />
+                
+                <!-- 文章信息 -->
+                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                    <!-- 标题 -->
+                    <Label Text="{Binding Title}"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           LineBreakMode="TailTruncation"
+                           MaxLines="2"
+                           TextColor="{Binding IsRead, Converter={StaticResource ReadStateColorConverter}}" />
+                    
+                    <!-- 元信息 -->
+                    <HorizontalStackLayout Spacing="8">
+                        <Label Text="{Binding Author}"
+                               FontSize="12"
+                               TextColor="Gray"
+                               IsVisible="{Binding Author, Converter={StaticResource StringToBoolConverter}}" />
+                        <Label Text="{Binding PublishedAt, StringFormat='{0:MM-dd HH:mm}'}"
+                               FontSize="12"
+                               TextColor="Gray" />
+                        <Image WidthRequest="12"
+                               HeightRequest="12"
+                               IsVisible="{Binding IsStarred}">
+                            <Image.Source>
+                                <FontImageSource Glyph="&#xE734;"
+                                                 FontFamily="Segoe MDL2 Assets"
+                                                 Color="#FFD700"
+                                                 Size="12" />
+                            </Image.Source>
+                        </Image>
+                    </HorizontalStackLayout>
+                    
+                    <!-- 摘要 -->
+                    <Label Text="{Binding Summary}"
+                           FontSize="12"
+                           TextColor="Gray"
+                           LineBreakMode="TailTruncation"
+                           MaxLines="2"
+                           IsVisible="{Binding Summary, Converter={StaticResource StringToBoolConverter}}" />
+                </VerticalStackLayout>
+                
+            </Grid>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto, *">
+        
+        <!-- 工具栏 -->
+        <HorizontalStackLayout Grid.Row="0"
+                               Padding="10"
+                               BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#2D2D2D}"
+                               HorizontalOptions="Fill">
+            <Button Text="添加订阅"
+                    Clicked="OnAddFeedClicked"
+                    BackgroundColor="#0D6EFD"
+                    TextColor="White"
+                    Padding="15,8">
+                <Button.ImageSource>
+                    <FontImageSource Glyph="&#xE710;"
+                                     FontFamily="Segoe MDL2 Assets"
+                                     Color="White" />
+                </Button.ImageSource>
+            </Button>
+            
+            <Button Text="新建文件夹"
+                    Clicked="OnAddFolderClicked"
+                    BackgroundColor="#6C757D"
+                    TextColor="White"
+                    Margin="10,0,0,0"
+                    Padding="15,8">
+                <Button.ImageSource>
+                    <FontImageSource Glyph="&#xE8B7;"
+                                     FontFamily="Segoe MDL2 Assets"
+                                     Color="White" />
+                </Button.ImageSource>
+            </Button>
+            
+            <Button Text="导入 OPML"
+                    Clicked="OnImportOpmlClicked"
+                    BackgroundColor="#17A2B8"
+                    TextColor="White"
+                    Margin="10,0,0,0"
+                    Padding="15,8">
+                <Button.ImageSource>
+                    <FontImageSource Glyph="&#xE8E5;"
+                                     FontFamily="Segoe MDL2 Assets"
+                                     Color="White" />
+                </Button.ImageSource>
+            </Button>
+            
+            <Button Text="导出 OPML"
+                    Clicked="OnExportOpmlClicked"
+                    BackgroundColor="#6C757D"
+                    TextColor="White"
+                    Margin="10,0,0,0"
+                    Padding="15,8">
+                <Button.ImageSource>
+                    <FontImageSource Glyph="&#xEDE1;"
+                                     FontFamily="Segoe MDL2 Assets"
+                                     Color="White" />
+                </Button.ImageSource>
+            </Button>
+            
+            <Button Text="刷新全部"
+                    Clicked="OnRefreshAllClicked"
+                    BackgroundColor="#28A745"
+                    TextColor="White"
+                    Margin="10,0,0,0"
+                    Padding="15,8">
+                <Button.ImageSource>
+                    <FontImageSource Glyph="&#xE72C;"
+                                     FontFamily="Segoe MDL2 Assets"
+                                     Color="White" />
+                </Button.ImageSource>
+            </Button>
+            
+            <Button Text="全部已读"
+                    Clicked="OnMarkAllArticlesReadClicked"
+                    BackgroundColor="#FFC107"
+                    TextColor="Black"
+                    Margin="10,0,0,0"
+                    Padding="15,8">
+                <Button.ImageSource>
+                    <FontImageSource Glyph="&#xE73E;"
+                                     FontFamily="Segoe MDL2 Assets"
+                                     Color="Black" />
+                </Button.ImageSource>
+            </Button>
+            
+            <Button Text="搜索"
+                    Clicked="OnSearchClicked"
+                    BackgroundColor="#9C27B0"
+                    TextColor="White"
+                    Margin="10,0,0,0"
+                    Padding="15,8">
+                <Button.ImageSource>
+                    <FontImageSource Glyph="&#xE721;"
+                                     FontFamily="Segoe MDL2 Assets"
+                                     Color="White" />
+                </Button.ImageSource>
+            </Button>
+            
+            <Button Text="设置"
+                    Clicked="OnSettingsClicked"
+                    BackgroundColor="#607D8B"
+                    TextColor="White"
+                    Margin="10,0,0,0"
+                    Padding="15,8">
+                <Button.ImageSource>
+                    <FontImageSource Glyph="&#xE713;"
+                                     FontFamily="Segoe MDL2 Assets"
+                                     Color="White" />
+                </Button.ImageSource>
+            </Button>
+        </HorizontalStackLayout>
+
+        <!-- 三栏布局主内容区域 -->
+        <Grid Grid.Row="1"
+              ColumnDefinitions="250, 350, *">
+            
+            <!-- 左栏：订阅源列表 -->
+            <Grid Grid.Column="0" RowDefinitions="Auto, *">
+                <!-- 收藏文章入口 -->
+                <Frame Grid.Row="0"
+                       BackgroundColor="{AppThemeBinding Light=#FFF8E1, Dark=#3D2914}"
+                       Padding="10"
+                       Margin="5"
+                       CornerRadius="8"
+                       BorderColor="#FFD700">
+                    <Frame.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnStarredArticlesTapped" />
+                    </Frame.GestureRecognizers>
+                    <StackLayout Orientation="Horizontal" Spacing="10">
+                        <Label Text="★"
+                               FontSize="20"
+                               TextColor="#FFD700"
+                               VerticalOptions="Center" />
+                        <StackLayout Spacing="2">
+                            <Label Text="收藏文章"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light=#333, Dark=#FFF}" />
+                            <Label x:Name="StarredCountLabel"
+                                   Text="0 篇收藏"
+                                   FontSize="11"
+                                   TextColor="Gray" />
+                        </StackLayout>
+                    </StackLayout>
+                </Frame>
+                
+                <CollectionView Grid.Row="1"
+                               x:Name="FeedsCollectionView"
+                               BackgroundColor="{AppThemeBinding Light=#FAFAFA, Dark=#1E1E1E}"
+                               SelectionMode="Single"
+                               ItemTemplate="{StaticResource FeedItemTemplate}"
+                               SelectionChanged="OnFeedSelectionChanged">
+                <CollectionView.Header>
+                    <Label Text="订阅源"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           Padding="15,10" />
+                </CollectionView.Header>
+                <CollectionView.EmptyView>
+                    <StackLayout Padding="20"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Center">
+                        <Label Text="暂无订阅源"
+                               TextColor="Gray"
+                               HorizontalTextAlignment="Center" />
+                        <Label Text="点击上方 添加订阅 开始"
+                               TextColor="Gray"
+                               FontSize="12"
+                               HorizontalTextAlignment="Center"
+                               Margin="0,5,0,0" />
+                    </StackLayout>
+                </CollectionView.EmptyView>
+                </CollectionView>
+            </Grid>
+
+            <!-- 中栏：文章列表 -->
+            <CollectionView Grid.Column="1"
+                           x:Name="ArticlesCollectionView"
+                           BackgroundColor="{AppThemeBinding Light=White, Dark=#121212}"
+                           SelectionMode="Single"
+                           ItemTemplate="{StaticResource ArticleItemTemplate}"
+                           SelectionChanged="OnArticleSelectionChanged">
+                <CollectionView.Header>
+                    <Grid Padding="15,10"
+                          ColumnDefinitions="*, Auto">
+                        <Label Grid.Column="0"
+                               Text="文章"
+                               FontSize="16"
+                               FontAttributes="Bold" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Source={x:Reference ArticlesCollectionView}, Path=Count, StringFormat='{0} 篇'}"
+                               FontSize="12"
+                               TextColor="Gray"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </CollectionView.Header>
+                <CollectionView.EmptyView>
+                    <StackLayout Padding="20"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Center">
+                        <Label Text="选择订阅源查看文章"
+                               TextColor="Gray"
+                               HorizontalTextAlignment="Center" />
+                    </StackLayout>
+                </CollectionView.EmptyView>
+            </CollectionView>
+
+            <!-- 右栏：文章内容 -->
+            <ScrollView Grid.Column="2"
+                       x:Name="ArticleContentScrollView"
+                       BackgroundColor="{AppThemeBinding Light=White, Dark=#1E1E1E}">
+                <StackLayout x:Name="ArticleContentPanel"
+                            Padding="20"
+                            Spacing="15">
+                    
+                    <!-- 文章标题 -->
+                    <Label x:Name="ArticleTitleLabel"
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           LineBreakMode="WordWrap" />
+                    
+                    <!-- 文章元信息 -->
+                    <HorizontalStackLayout Spacing="10">
+                        <Label x:Name="ArticleAuthorLabel"
+                               FontSize="12"
+                               TextColor="Gray" />
+                        <Label Text="|"
+                               FontSize="12"
+                               TextColor="Gray"
+                               IsVisible="{Binding Source={x:Reference ArticleAuthorLabel}, Path=IsVisible}" />
+                        <Label x:Name="ArticleDateLabel"
+                               FontSize="12"
+                               TextColor="Gray" />
+                    </HorizontalStackLayout>
+                    
+                    <!-- 文章来源 -->
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Text="来源:"
+                               FontSize="12"
+                               TextColor="Gray" />
+                        <Label x:Name="ArticleFeedLabel"
+                               FontSize="12"
+                               TextColor="#0D6EFD" />
+                    </HorizontalStackLayout>
+                    
+                    <!-- 操作按钮 -->
+                    <HorizontalStackLayout Spacing="10">
+                        <Button Text="全屏阅读"
+                                Clicked="OnFullScreenArticle"
+                                BackgroundColor="#17A2B8"
+                                TextColor="White"
+                                Padding="10,5"
+                                FontSize="12">
+                            <Button.ImageSource>
+                                <FontImageSource Glyph="&#xE740;"
+                                                 FontFamily="Segoe MDL2 Assets"
+                                                 Color="White" />
+                            </Button.ImageSource>
+                        </Button>
+                        <Button Text="翻译"
+                                Clicked="OnTranslateArticle"
+                                BackgroundColor="#9C27B0"
+                                TextColor="White"
+                                Padding="10,5"
+                                FontSize="12">
+                            <Button.ImageSource>
+                                <FontImageSource Glyph="&#xE774;"
+                                                 FontFamily="Segoe MDL2 Assets"
+                                                 Color="White" />
+                            </Button.ImageSource>
+                        </Button>
+                        <Button Text="在浏览器中打开"
+                                Clicked="OnOpenCurrentArticleInBrowser"
+                                BackgroundColor="#0D6EFD"
+                                TextColor="White"
+                                Padding="10,5"
+                                FontSize="12" />
+                        <Button Text="收藏"
+                                Clicked="OnStarCurrentArticle"
+                                BackgroundColor="#FFC107"
+                                TextColor="Black"
+                                Padding="10,5"
+                                FontSize="12" />
+                        <Button Text="标记未读"
+                                Clicked="OnMarkCurrentArticleUnread"
+                                BackgroundColor="#6C757D"
+                                TextColor="White"
+                                Padding="10,5"
+                                FontSize="12" />
+                    </HorizontalStackLayout>
+                    
+                    <!-- 分隔线 -->
+                    <BoxView HeightRequest="1"
+                             Color="{AppThemeBinding Light=#E0E0E0, Dark=#404040}" />
+                    
+                    <!-- 文章内容 - 使用 WebView 显示 HTML 内容 -->
+                    <WebView x:Name="ArticleWebView"
+                             HeightRequest="600"
+                             HorizontalOptions="FillAndExpand"
+                             VerticalOptions="FillAndExpand" />
+                    
+                </StackLayout>
+            </ScrollView>
+
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

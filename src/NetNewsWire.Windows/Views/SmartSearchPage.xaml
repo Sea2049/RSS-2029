@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="NetNewsWire.Windows.Views.SmartSearchPage"
+             Title="智能搜索"
+             xmlns:viewmodels="clr-namespace:NetNewsWire.Windows.ViewModels"
+             xmlns:models="clr-namespace:NetNewsWire.Windows.Models.Entities"
+             xmlns:converters="clr-namespace:NetNewsWire.Windows.Converters">
+
+    <ContentPage.Resources>
+        <converters:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+        <converters:StringToBoolConverter x:Key="StringToBoolConverter" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto, *, Auto">
+        
+        <!-- 搜索区域 -->
+        <VerticalStackLayout Grid.Row="0"
+                            Padding="15"
+                            BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#2D2D2D}"
+                            Spacing="10">
+            
+            <!-- 搜索输入框 -->
+            <Grid ColumnDefinitions="*, Auto">
+                <Entry Grid.Column="0"
+                       Placeholder="输入关键词进行智能搜索..."
+                       Text="{Binding SearchQuery}"
+                       ReturnCommand="{Binding SearchCommand}"
+                       FontSize="16"
+                       Margin="10" />
+                
+                <Button Grid.Column="1"
+                        Text="搜索"
+                        Command="{Binding SearchCommand}"
+                        IsEnabled="{Binding IsSearching, Converter={StaticResource InvertedBoolConverter}}"
+                        BackgroundColor="#0D6EFD"
+                        TextColor="White"
+                        Margin="10,0,0,0"
+                        Padding="20,10" />
+            </Grid>
+            
+            <!-- 搜索选项 -->
+            <HorizontalStackLayout Spacing="15">
+                <Label Text="搜索选项:"
+                       VerticalOptions="Center"
+                       FontSize="12"
+                       TextColor="Gray" />
+                
+                <CheckBox IsChecked="{Binding UseCloudSearch}"
+                          VerticalOptions="Center" />
+                <Label Text="使用云端语义搜索"
+                       VerticalOptions="Center"
+                       FontSize="12" />
+            </HorizontalStackLayout>
+            
+        </VerticalStackLayout>
+
+        <!-- 搜索结果区域 -->
+        <CollectionView Grid.Row="1"
+                       ItemsSource="{Binding SearchResults}"
+                       BackgroundColor="{AppThemeBinding Light=White, Dark=#121212}">
+            
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="viewmodels:MemorySearchResultItem">
+                    <Frame Padding="15"
+                           Margin="10,5"
+                           BackgroundColor="{AppThemeBinding Light=White, Dark=#1E1E1E}"
+                           BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#333333}"
+                           CornerRadius="8">
+                        <VerticalStackLayout Spacing="8">
+                            
+                            <!-- 标题和分数 -->
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Label Grid.Column="0"
+                                       Text="{Binding Title}"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       LineBreakMode="TailTruncation"
+                                       MaxLines="2" />
+                                
+                                <Border Grid.Column="1"
+                                        BackgroundColor="#0D6EFD"
+                                        Padding="8,4"
+                                        StrokeShape="RoundRectangle 12">
+                                    <Label Text="{Binding Score, StringFormat='{0:P0}'}"
+                                           TextColor="White"
+                                           FontSize="11"
+                                           FontAttributes="Bold" />
+                                </Border>
+                            </Grid>
+                            
+                            <!-- 内容预览 -->
+                            <Label Text="{Binding ContentPreview}"
+                                   FontSize="13"
+                                   TextColor="Gray"
+                                   LineBreakMode="TailTruncation"
+                                   MaxLines="3" />
+                            
+                            <!-- 高亮片段 -->
+                            <Label Text="{Binding HighlightedSnippet}"
+                                   FontSize="12"
+                                   TextColor="#0D6EFD"
+                                   LineBreakMode="TailTruncation"
+                                   MaxLines="2"
+                                   IsVisible="{Binding HighlightedSnippet, Converter={StaticResource StringToBoolConverter}}" />
+                            
+                            <!-- 元信息 -->
+                            <HorizontalStackLayout Spacing="10">
+                                <Label Text="{Binding Type}"
+                                       FontSize="11"
+                                       TextColor="#28A745" />
+                                
+                                <Label Text="{Binding Source}"
+                                       FontSize="11"
+                                       TextColor="#6C757D" />
+                                
+                                <Label Text="{Binding CreatedAt, StringFormat='{0:yyyy-MM-dd HH:mm}'}"
+                                       FontSize="11"
+                                       TextColor="#6C757D" />
+                            </HorizontalStackLayout>
+                            
+                        </VerticalStackLayout>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            
+            <CollectionView.EmptyView>
+                <StackLayout Padding="20"
+                             VerticalOptions="Center"
+                             HorizontalOptions="Center">
+                    <Label Text="输入关键词开始搜索"
+                           TextColor="Gray"
+                           HorizontalTextAlignment="Center"
+                           FontSize="16" />
+                    <Label Text="支持本地全文搜索和云端语义搜索"
+                           TextColor="Gray"
+                           FontSize="12"
+                           HorizontalTextAlignment="Center"
+                           Margin="0,5,0,0" />
+                </StackLayout>
+            </CollectionView.EmptyView>
+            
+        </CollectionView>
+
+        <!-- 底部统计区域 -->
+        <VerticalStackLayout Grid.Row="2"
+                            Padding="15"
+                            BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#2D2D2D}"
+                            Spacing="10">
+            
+            <!-- 统计信息 -->
+            <Label Text="记忆统计"
+                   FontSize="14"
+                   FontAttributes="Bold" />
+            
+            <Grid ColumnDefinitions="*, *, *, *"
+                  RowDefinitions="Auto">
+                
+                <VerticalStackLayout Grid.Column="0"
+                                    HorizontalOptions="Center">
+                    <Label Text="{Binding Statistics[总记忆数]}"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center" />
+                    <Label Text="总记忆"
+                           FontSize="11"
+                           TextColor="Gray"
+                           HorizontalOptions="Center" />
+                </VerticalStackLayout>
+                
+                <VerticalStackLayout Grid.Column="1"
+                                    HorizontalOptions="Center">
+                    <Label Text="{Binding Statistics[用户偏好数]}"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center" />
+                    <Label Text="偏好"
+                           FontSize="11"
+                           TextColor="Gray"
+                           HorizontalOptions="Center" />
+                </VerticalStackLayout>
+                
+                <VerticalStackLayout Grid.Column="2"
+                                    HorizontalOptions="Center">
+                    <Label Text="{Binding Statistics[阅读历史数]}"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center" />
+                    <Label Text="阅读"
+                           FontSize="11"
+                           TextColor="Gray"
+                           HorizontalOptions="Center" />
+                </VerticalStackLayout>
+                
+                <VerticalStackLayout Grid.Column="3"
+                                    HorizontalOptions="Center">
+                    <Label Text="{Binding Statistics[未同步数]}"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"
+                           TextColor="#DC3545" />
+                    <Label Text="待同步"
+                           FontSize="11"
+                           TextColor="Gray"
+                           HorizontalOptions="Center" />
+                </VerticalStackLayout>
+                
+            </Grid>
+            
+            <!-- 操作按钮 -->
+            <HorizontalStackLayout HorizontalOptions="Center"
+                                  Spacing="10">
+                <Button Text="同步云端"
+                        Command="{Binding SyncToCloudCommand}"
+                        BackgroundColor="#28A745"
+                        TextColor="White"
+                        Padding="15,8"
+                        FontSize="12" />
+                
+                <Button Text="清理过期"
+                        Command="{Binding CleanupMemoriesCommand}"
+                        BackgroundColor="#DC3545"
+                        TextColor="White"
+                        Padding="15,8"
+                        FontSize="12" />
+            </HorizontalStackLayout>
+            
+        </VerticalStackLayout>
+
+    </Grid>
+
+</ContentPage>

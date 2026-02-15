@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="NetNewsWire.Windows.Views.Dialogs.EditFeedDialog"
+             Title="编辑订阅源"
+             xmlns:viewmodels="clr-namespace:NetNewsWire.Windows.ViewModels"
+             xmlns:converters="clr-namespace:NetNewsWire.Windows.Converters"
+             x:DataType="viewmodels:EditFeedViewModel">
+
+    <ContentPage.Resources>
+        <converters:InvertedBoolConverter x:Key="InvertedConverter" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto, *, Auto"
+          Padding="20"
+          MaximumWidthRequest="500">
+
+        <!-- 标题栏 -->
+        <Label Grid.Row="0"
+               Text="编辑订阅源"
+               FontSize="18"
+               FontAttributes="Bold"
+               Margin="0,0,0,20" />
+
+        <!-- 内容区域 -->
+        <VerticalStackLayout Grid.Row="1" Spacing="15">
+
+            <!-- 订阅源 URL（只读） -->
+            <Label Text="订阅源 URL:" 
+                   FontAttributes="Bold" />
+            <Entry Text="{Binding FeedUrl}"
+                   IsEnabled="False"
+                   TextColor="Gray" />
+
+            <!-- 标题 -->
+            <Label Text="标题:" 
+                   FontAttributes="Bold" />
+            <Entry Text="{Binding Title}"
+                   Placeholder="订阅源标题" />
+
+            <!-- 文件夹选择 -->
+            <Label Text="所属文件夹:" 
+                   FontAttributes="Bold" />
+            <Picker ItemsSource="{Binding Folders}"
+                    ItemDisplayBinding="{Binding Name}"
+                    SelectedItem="{Binding SelectedFolder}"
+                    Title="选择文件夹" />
+
+            <!-- 启用状态 -->
+            <HorizontalStackLayout Spacing="10">
+                <Switch IsToggled="{Binding IsEnabled}" />
+                <Label Text="启用此订阅源"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <!-- 错误提示 -->
+            <Frame BackgroundColor="#FFF3CD"
+                   BorderColor="#FFC107"
+                   Padding="10"
+                   IsVisible="{Binding HasError}">
+                <Label Text="{Binding ErrorMessage}"
+                       TextColor="#856404"
+                       FontSize="12" />
+            </Frame>
+
+        </VerticalStackLayout>
+
+        <!-- 按钮区域 -->
+        <HorizontalStackLayout Grid.Row="2"
+                               HorizontalOptions="End"
+                               Spacing="10"
+                               Margin="0,20,0,0">
+            <Button Text="取消"
+                    Command="{Binding CancelCommand}"
+                    WidthRequest="80"
+                    BackgroundColor="#6C757D"
+                    TextColor="White" />
+            <Button Text="保存"
+                    Command="{Binding SaveCommand}"
+                    WidthRequest="80"
+                    BackgroundColor="#0D6EFD"
+                    TextColor="White" />
+        </HorizontalStackLayout>
+
+    </Grid>
+
+</ContentPage>

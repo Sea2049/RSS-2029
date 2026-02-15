@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopify AI 运营助手 - 界面预览</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f3f4f6;
+            color: #111827;
+            line-height: 1.5;
+        }
+        
+        /* Navbar */
+        .navbar {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+        .navbar-brand {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .navbar-nav {
+            display: flex;
+            gap: 24px;
+            list-style: none;
+        }
+        .navbar-nav a {
+            color: #6b7280;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .navbar-nav a:hover { color: #3b82f6; }
+        
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        
+        /* Header */
+        .page-header {
+            margin-bottom: 32px;
+        }
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .page-header p {
+            color: #6b7280;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #e5e7eb;
+        }
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .stat-label {
+            font-size: 14px;
+            color: #6b7280;
+        }
+        
+        /* Quick Actions */
+        .quick-actions {
+            margin-bottom: 32px;
+        }
+        .quick-actions h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+        }
+        .action-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 24px;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .action-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        .action-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .action-card span {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        /* Product Cards */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #e5e7eb;
+        }
+        .product-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+        .product-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+        }
+        .product-badges {
+            display: flex;
+            gap: 8px;
+        }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .badge-green {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+        }
+        .badge-amber {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+        .profit-section {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .profit-label {
+            font-size: 14px;
+            color: #6b7280;
+        }
+        .profit-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #22c55e;
+        }
+        .reasoning {
+            font-size: 14px;
+            color: #4b5563;
+            margin-bottom: 16px;
+        }
+        .product-card-footer {
+            display: flex;
+            gap: 12px;
+        }
+        .btn {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            text-align: center;
+        }
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+        
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 24px;
+        }
+        .filter-row {
+            display: flex;
+            gap: 16px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            min-width: 150px;
+        }
+        .filter-group label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+        }
+        .filter-group input,
+        .filter-group select {
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        /* Stepper */
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 0;
+            margin-bottom: 24px;
+        }
+        .stepper-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            position: relative;
+        }
+        .stepper-indicator {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #3b82f6;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            z-index: 2;
+        }
+        .stepper-content {
+            margin-top: 12px;
+            text-align: center;
+        }
+        .stepper-label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .stepper-description {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+        .stepper-line {
+            position: absolute;
+            top: 20px;
+            left: calc(50% + 20px);
+            right: calc(-50% + 20px);
+            height: 2px;
+            background: #22c55e;
+            z-index: 1;
+        }
+        
+        /* Alert */
+        .alert {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+        .alert-info {
+            background: #dbeafe;
+            border: 1px solid #93c5fd;
+            color: #1e40af;
+        }
+        
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .tab-btn {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #6b7280;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+        .tab-btn.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-brand">Shopify AI 助手</div>
+        <ul class="navbar-nav">
+            <li><a href="#" onclick="showTab('dashboard')">Dashboard</a></li>
+            <li><a href="#" onclick="showTab('recommendations')">选品推荐</a></li>
+            <li><a href="#" onclick="showTab('workflow')">上架工作流</a></li>
+        </ul>
+    </nav>
+
+    <!-- Dashboard Tab -->
+    <div id="dashboard" class="tab-content container active">
+        <div class="page-header">
+            <h1>Dashboard</h1>
+            <p>欢迎回来，查看今日运营数据</p>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon">📦</div>
+                </div>
+                <div class="stat-value">12</div>
+                <div class="stat-label">今日上架</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">📊</div>
+                </div>
+                <div class="stat-value">48</div>
+                <div class="stat-label">本周上架</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon" style="background: rgba(34, 197, 94, 0.1); color: #22c55e;">🏆</div>
+                </div>
+                <div class="stat-value">156</div>
+                <div class="stat-label">总上架数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">✓</div>
+                </div>
+                <div class="stat-value">98%</div>
+                <div class="stat-label">成功率</div>
+            </div>
+        </div>
+        
+        <div class="quick-actions">
+            <h2>快速操作</h2>
+            <div class="action-buttons">
+                <div class="action-card" onclick="showTab('recommendations')">
+                    <div class="action-icon" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">🔍</div>
+                    <span>开始选品</span>
+                </div>
+                <div class="action-card">
+                    <div class="action-icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">📜</div>
+                    <span>查看历史</span>
+                </div>
+                <div class="action-card">
+                    <div class="action-icon" style="background: rgba(34, 197, 94, 0.1); color: #22c55e;">⬆️</div>
+                    <span>上传数据</span>
+                </div>
+            </div>
+        </div>
+        
+        <div style="background: white; border-radius: 12px; padding: 24px; border: 1px solid #e5e7eb;">
+            <h2>最近动态</h2>
+            <p style="color: #6b7280; text-align: center; padding: 40px;">暂无最近动态<br><small>开始上架商品，这里将显示您的操作记录</small></p>
+        </div>
+    </div>
+
+    <!-- Recommendations Tab -->
+    <div id="recommendations" class="tab-content container">
+        <div class="page-header">
+            <h1>AI 选品推荐</h1>
+            <p>输入预算和品类，获取AI智能选品建议</p>
+        </div>
+        
+        <div class="filter-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>预算 (元)</label>
+                    <input type="number" value="5000" />
+                </div>
+                <div class="filter-group">
+                    <label>品类</label>
+                    <select>
+                        <option>家居</option>
+                        <option>电子</option>
+                        <option>服装</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" style="min-width: 120px;" onclick="showRecommendations()">获取推荐</button>
+            </div>
+        </div>
+        
+        <div id="recommendations-list" style="display: none;">
+            <h2 style="margin-bottom: 20px;">推荐商品 (5)</h2>
+            <div class="product-grid">
+                <div class="product-card">
+                    <div class="product-card-header">
+                        <h3 class="product-name">智能LED台灯</h3>
+                        <div class="product-badges">
+                            <span class="badge badge-green">高需求</span>
+                            <span class="badge badge-amber">竞争中等</span>
+                        </div>
+                    </div>
+                    <div class="profit-section">
+                        <span class="profit-label">预估利润率</span>
+                        <span class="profit-value">40%</span>
+                    </div>
+                    <p class="reasoning">智能家居趋势，护眼需求增长，适合学生和办公人群，市场潜力大。</p>
+                    <div class="product-card-footer">
+                        <button class="btn btn-secondary">查看详情</button>
+                        <button class="btn btn-primary" onclick="showTab('workflow')">快速上架</button>
+                    </div>
+                </div>
+                
+                <div class="product-card">
+                    <div class="product-card-header">
+                        <h3 class="product-name">收纳整理盒套装</h3>
+                        <div class="product-badges">
+                            <span class="badge badge-amber">中需求</span>
+                            <span class="badge badge-green">竞争小</span>
+                        </div>
+                    </div>
+                    <div class="profit-section">
+                        <span class="profit-label">预估利润率</span>
+                        <span class="profit-value">55%</span>
+                    </div>
+                    <p class="reasoning">实用性强，复购率高，适合居家收纳场景，蓝海市场机会。</p>
+                    <div class="product-card-footer">
+                        <button class="btn btn-secondary">查看详情</button>
+                        <button class="btn btn-primary" onclick="showTab('workflow')">快速上架</button>
+                    </div>
+                </div>
+                
+                <div class="product-card">
+                    <div class="product-card-header">
+                        <h3 class="product-name">香薰蜡烛</h3>
+                        <div class="product-badges">
+                            <span class="badge badge-amber">中需求</span>
+                            <span class="badge badge-amber">竞争中等</span>
+                        </div>
+                    </div>
+                    <div class="profit-section">
+                        <span class="profit-label">预估利润率</span>
+                        <span class="profit-value">60%</span>
+                    </div>
+                    <p class="reasoning">生活品质提升需求，适合送礼和自用，季节性销售稳定。</p>
+                    <div class="product-card-footer">
+                        <button class="btn btn-secondary">查看详情</button>
+                        <button class="btn btn-primary" onclick="showTab('workflow')">快速上架</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="empty-state" style="text-align: center; padding: 60px; color: #6b7280;">
+            <div style="font-size: 64px; margin-bottom: 16px;">🔍</div>
+            <h3>开始选品</h3>
+            <p>设置预算和品类，点击"获取推荐"开始AI选品</p>
+        </div>
+    </div>
+
+    <!-- Workflow Tab -->
+    <div id="workflow" class="tab-content container">
+        <div class="page-header">
+            <h1>商品上架工作流</h1>
+        </div>
+        
+        <div class="stepper">
+            <div class="stepper-item">
+                <div class="stepper-indicator">✓</div>
+                <div class="stepper-content">
+                    <div class="stepper-label">选品确认</div>
+                    <div class="stepper-description">确认商品信息</div>
+                </div>
+                <div class="stepper-line"></div>
+            </div>
+            <div class="stepper-item">
+                <div class="stepper-indicator" style="background: #3b82f6;">2</div>
+                <div class="stepper-content">
+                    <div class="stepper-label" style="color: #3b82f6; font-weight: 600;">定价确认</div>
+                    <div class="stepper-description">AI定价建议</div>
+                </div>
+                <div class="stepper-line" style="background: #e5e7eb;"></div>
+            </div>
+            <div class="stepper-item">
+                <div class="stepper-indicator" style="background: #e5e7eb; color: #9ca3af;">3</div>
+                <div class="stepper-content">
+                    <div class="stepper-label">内容生成</div>
+                    <div class="stepper-description">AI生成标题</div>
+                </div>
+                <div class="stepper-line" style="background: #e5e7eb;"></div>
+            </div>
+            <div class="stepper-item">
+                <div class="stepper-indicator" style="background: #e5e7eb; color: #9ca3af;">4</div>
+                <div class="stepper-content">
+                    <div class="stepper-label">内容编辑</div>
+                    <div class="stepper-description">调整商品信息</div>
+                </div>
+                <div class="stepper-line" style="background: #e5e7eb;"></div>
+            </div>
+            <div class="stepper-item">
+                <div class="stepper-indicator" style="background: #e5e7eb; color: #9ca3af;">5</div>
+                <div class="stepper-content">
+                    <div class="stepper-label">预览确认</div>
+                    <div class="stepper-description">检查最终效果</div>
+                </div>
+                <div class="stepper-line" style="background: #e5e7eb;"></div>
+            </div>
+            <div class="stepper-item">
+                <div class="stepper-indicator" style="background: #e5e7eb; color: #9ca3af;">6</div>
+                <div class="stepper-content">
+                    <div class="stepper-label">发布上架</div>
+                    <div class="stepper-description">发布到Shopify</div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="background: white; border-radius: 12px; padding: 24px; border: 1px solid #e5e7eb;">
+            <h3 style="margin-bottom: 20px;">Step 2: 定价确认</h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px;">
+                <div>
+                    <label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px;">商品成本 (元)</label>
+                    <input type="number" value="35" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px;" />
+                </div>
+                <div>
+                    <label style="display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px;">建议售价 (元)</label>
+                    <input type="number" value="89" style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px;" />
+                </div>
+            </div>
+            
+            <button class="btn btn-secondary" style="margin-bottom: 20px;">获取AI定价建议</button>
+            
+            <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+                <p style="margin: 8px 0;"><strong>AI建议售价:</strong> ¥89</p>
+                <p style="margin: 8px 0;"><strong>市场均价:</strong> ¥95</p>
+                <p style="margin: 8px 0;"><strong>预期利润率:</strong> 60%</p>
+                <p style="margin: 8px 0; color: #166534; font-style: italic; padding-top: 12px; border-top: 1px dashed #bbf7d0;">略低于均价快速抢占市场</p>
+            </div>
+            
+            <div style="background: #f9fafb; border-radius: 12px; padding: 20px;">
+                <h4 style="margin-bottom: 16px;">定价计算器</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px;">
+                    <div>
+                        <div style="font-size: 12px; color: #6b7280; margin-bottom: 4px;">毛利润</div>
+                        <div style="font-size: 20px; font-weight: 600; color: #22c55e;">¥54.00</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 12px; color: #6b7280; margin-bottom: 4px;">毛利率</div>
+                        <div style="font-size: 20px; font-weight: 600; color: #3b82f6;">60.67%</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 12px; color: #6b7280; margin-bottom: 4px;">相对市场均价</div>
+                        <div style="font-size: 20px; font-weight: 600; color: #22c55e;">-6.32%</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 12px; color: #6b7280; margin-bottom: 4px;">竞争力</div>
+                        <div style="font-size: 20px; font-weight: 600; color: #22c55e;">高竞争力</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; margin-top: 24px;">
+                <button class="btn btn-secondary" onclick="showTab('recommendations')">上一步</button>
+                <button class="btn btn-primary">下一步</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+        }
+        
+        function showRecommendations() {
+            document.getElementById('empty-state').style.display = 'none';
+            document.getElementById('recommendations-list').style.display = 'block';
+        }
+        
+        // Show dashboard by default
+        showTab('dashboard');
+    </script>
+</body>
+</html>

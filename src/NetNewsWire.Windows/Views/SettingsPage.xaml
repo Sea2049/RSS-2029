@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="NetNewsWire.Windows.Views.SettingsPage"
+             Title="设置"
+             xmlns:viewmodels="clr-namespace:NetNewsWire.Windows.ViewModels"
+             x:DataType="viewmodels:SettingsViewModel"
+             BackgroundColor="{AppThemeBinding Light=White, Dark=#121212}">
+
+    <ScrollView Padding="20">
+        <VerticalStackLayout Spacing="25">
+
+            <!-- 常规设置 -->
+            <Frame BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#2D2D2D}"
+                   Padding="15"
+                   CornerRadius="10">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="常规设置"
+                           FontSize="18"
+                           FontAttributes="Bold" />
+
+                    <!-- 刷新间隔 -->
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Grid.Column="0"
+                               Text="刷新间隔（分钟）"
+                               VerticalOptions="Center" />
+                        <Picker Grid.Column="1"
+                                ItemsSource="{Binding RefreshIntervalOptions}"
+                                SelectedItem="{Binding SelectedRefreshInterval}"
+                                WidthRequest="100" />
+                    </Grid>
+
+                    <!-- 后台刷新 -->
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Grid.Column="0"
+                               Text="启用后台刷新"
+                               VerticalOptions="Center" />
+                        <Switch Grid.Column="1"
+                               IsToggled="{Binding BackgroundRefreshEnabled}" />
+                    </Grid>
+
+                    <!-- 新文章通知 -->
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Grid.Column="0"
+                               Text="新文章通知"
+                               VerticalOptions="Center" />
+                        <Switch Grid.Column="1"
+                               IsToggled="{Binding NewArticleNotificationEnabled}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- 系统托盘设置 -->
+            <Frame BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#2D2D2D}"
+                   Padding="15"
+                   CornerRadius="10">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="系统托盘"
+                           FontSize="18"
+                           FontAttributes="Bold" />
+
+                    <!-- 启用托盘图标 -->
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Grid.Column="0"
+                               Text="显示托盘图标"
+                               VerticalOptions="Center" />
+                        <Switch Grid.Column="1"
+                               IsToggled="{Binding TrayIconEnabled}" />
+                    </Grid>
+
+                    <!-- 开机自启动 -->
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Grid.Column="0"
+                               Text="开机自启动"
+                               VerticalOptions="Center" />
+                        <Switch Grid.Column="1"
+                               IsToggled="{Binding AutoStartOnBoot}" />
+                    </Grid>
+
+                    <!-- 关闭按钮行为 -->
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Grid.Column="0"
+                               Text="关闭按钮行为"
+                               VerticalOptions="Center" />
+                        <Picker Grid.Column="1"
+                                ItemsSource="{Binding CloseBehaviorOptions}"
+                                SelectedItem="{Binding SelectedCloseBehavior}"
+                                WidthRequest="150" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- 显示设置 -->
+            <Frame BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#2D2D2D}"
+                   Padding="15"
+                   CornerRadius="10">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="显示设置"
+                           FontSize="18"
+                           FontAttributes="Bold" />
+
+                    <!-- 主题模式 -->
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Grid.Column="0"
+                               Text="主题模式"
+                               VerticalOptions="Center" />
+                        <Picker Grid.Column="1"
+                                ItemsSource="{Binding ThemeModeOptions}"
+                                SelectedItem="{Binding SelectedThemeMode}"
+                                WidthRequest="120" />
+                    </Grid>
+
+                    <!-- 默认排序 -->
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Grid.Column="0"
+                               Text="默认文章排序"
+                               VerticalOptions="Center" />
+                        <Picker Grid.Column="1"
+                                ItemsSource="{Binding SortOptions}"
+                                SelectedItem="{Binding SelectedSort}"
+                                WidthRequest="150" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- 数据管理 -->
+            <Frame BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#2D2D2D}"
+                   Padding="15"
+                   CornerRadius="10">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="数据管理"
+                           FontSize="18"
+                           FontAttributes="Bold" />
+
+                    <!-- 数据存储位置 -->
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Grid.Column="0"
+                               Text="数据存储位置"
+                               VerticalOptions="Center" />
+                        <Label Grid.Column="1"
+                               Text="{Binding DataStorageLocation}"
+                               TextColor="Gray"
+                               FontSize="12" />
+                    </Grid>
+
+                    <!-- 数据库大小 -->
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Grid.Column="0"
+                               Text="数据库大小"
+                               VerticalOptions="Center" />
+                        <Label Grid.Column="1"
+                               Text="{Binding DatabaseSize}"
+                               TextColor="Gray" />
+                    </Grid>
+
+                    <!-- 缓存大小 -->
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Label Grid.Column="0"
+                               Text="缓存大小"
+                               VerticalOptions="Center" />
+                        <Label Grid.Column="1"
+                               Text="{Binding CacheSize}"
+                               TextColor="Gray" />
+                    </Grid>
+
+                    <!-- 操作按钮 -->
+                    <HorizontalStackLayout Spacing="10"
+                                          HorizontalOptions="Fill">
+                        <Button Text="备份数据"
+                               Command="{Binding BackupCommand}"
+                               BackgroundColor="#0D6EFD"
+                               TextColor="White"
+                               HorizontalOptions="FillAndExpand" />
+                        <Button Text="恢复数据"
+                               Command="{Binding RestoreCommand}"
+                               BackgroundColor="#28A745"
+                               TextColor="White"
+                               HorizontalOptions="FillAndExpand" />
+                        <Button Text="清理缓存"
+                               Command="{Binding ClearCacheCommand}"
+                               BackgroundColor="#DC3545"
+                               TextColor="White"
+                               HorizontalOptions="FillAndExpand" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- 关于 -->
+            <Frame BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#2D2D2D}"
+                   Padding="15"
+                   CornerRadius="10">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="关于"
+                           FontSize="18"
+                           FontAttributes="Bold" />
+                    <Label Text="{Binding AppVersion, StringFormat='版本: {0}'}"
+                           TextColor="Gray" />
+                    <Button Text="检查更新"
+                           Command="{Binding CheckUpdateCommand}"
+                           BackgroundColor="#6C757D"
+                           TextColor="White"
+                           HorizontalOptions="Start"
+                           Padding="20,8" />
+                </VerticalStackLayout>
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

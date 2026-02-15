@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <EnableDefaultMauiItems>false</EnableDefaultMauiItems>
+    <UseMaui>false</UseMaui>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="Moq" Version="4.20.70" />
+    <PackageReference Include="xunit" Version="2.6.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.4">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="coverlet.collector" Version="6.0.0">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\NetNewsWire.Windows\Services\FeedService.cs" Link="Services\FeedService.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Services\FolderService.cs" Link="Services\FolderService.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Services\Interfaces\IFeedService.cs" Link="Services\Interfaces\IFeedService.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Services\Interfaces\IFolderService.cs" Link="Services\Interfaces\IFolderService.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Repositories\FeedRepository.cs" Link="Repositories\FeedRepository.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Repositories\ArticleRepository.cs" Link="Repositories\ArticleRepository.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Repositories\FolderRepository.cs" Link="Repositories\FolderRepository.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Repositories\Interfaces\IFeedRepository.cs" Link="Repositories\Interfaces\IFeedRepository.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Repositories\Interfaces\IArticleRepository.cs" Link="Repositories\Interfaces\IArticleRepository.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Repositories\Interfaces\IFolderRepository.cs" Link="Repositories\Interfaces\IFolderRepository.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Models\Entities\BaseEntity.cs" Link="Models\Entities\BaseEntity.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Models\Entities\Feed.cs" Link="Models\Entities\Feed.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Models\Entities\Article.cs" Link="Models\Entities\Article.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Models\Entities\Folder.cs" Link="Models\Entities\Folder.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Models\Entities\Memory.cs" Link="Models\Entities\Memory.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Models\Parsing\ParsedFeed.cs" Link="Models\Parsing\ParsedFeed.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Models\Parsing\ParsedArticle.cs" Link="Models\Parsing\ParsedArticle.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Models\Parsing\Result.cs" Link="Models\Parsing\Result.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Services\Interfaces\IRssParser.cs" Link="Services\Interfaces\IRssParser.cs" />
+    <Compile Include="..\NetNewsWire.Windows\Data\AppDbContext.cs" Link="Data\AppDbContext.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.1" />
+  </ItemGroup>
+
+</Project>

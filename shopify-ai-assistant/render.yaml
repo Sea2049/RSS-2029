@@ -1,0 +1,48 @@
+services:
+  # Backend service
+  - type: web
+    name: shopify-ai-backend
+    env: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3001
+      - key: DATABASE_URL
+        fromDatabase:
+          name: shopify-ai-db
+          property: connectionString
+      - key: SHOPIFY_SHOP_DOMAIN
+        sync: false
+      - key: SHOPIFY_ACCESS_TOKEN
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ENCRYPTION_KEY
+        generateValue: true
+    healthCheckPath: /health
+    autoDeploy: true
+
+  # Frontend service
+  - type: web
+    name: shopify-ai-frontend
+    env: docker
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          name: shopify-ai-backend
+          type: web
+          property: url
+    buildCommand: "" # Dockerfile handles build
+    startCommand: "" # Dockerfile handles start
+    autoDeploy: true
+
+databases:
+  - name: shopify-ai-db
+    databaseName: shopify_ai
+    user: shopify_ai
+    plan: free

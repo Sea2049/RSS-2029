@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="NetNewsWire.Windows.ArticleFullScreenPage"
+             Title="文章阅读"
+             BackgroundColor="{AppThemeBinding Light=White, Dark=#1E1E1E}">
+    
+    <Grid RowDefinitions="Auto, *">
+        
+        <!-- 顶部工具栏 -->
+        <HorizontalStackLayout Grid.Row="0"
+                               Padding="15,10"
+                               BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#2D2D2D}"
+                               HorizontalOptions="Fill">
+            
+            <Button Text="返回"
+                    Clicked="OnCloseClicked"
+                    BackgroundColor="#6C757D"
+                    TextColor="White"
+                    Padding="15,8">
+                <Button.ImageSource>
+                    <FontImageSource Glyph="&#xE72B;"
+                                     FontFamily="Segoe MDL2 Assets"
+                                     Color="White" />
+                </Button.ImageSource>
+            </Button>
+            
+            <Button Text="在浏览器中打开"
+                    Clicked="OnOpenInBrowserClicked"
+                    BackgroundColor="#0D6EFD"
+                    TextColor="White"
+                    Margin="10,0,0,0"
+                    Padding="15,8">
+                <Button.ImageSource>
+                    <FontImageSource Glyph="&#xE774;"
+                                     FontFamily="Segoe MDL2 Assets"
+                                     Color="White" />
+                </Button.ImageSource>
+            </Button>
+            
+            <Button Text="翻译"
+                    Clicked="OnTranslateClicked"
+                    BackgroundColor="#9C27B0"
+                    TextColor="White"
+                    Margin="10,0,0,0"
+                    Padding="15,8">
+                <Button.ImageSource>
+                    <FontImageSource Glyph="&#xE8C8;"
+                                     FontFamily="Segoe MDL2 Assets"
+                                     Color="White" />
+                </Button.ImageSource>
+            </Button>
+            
+            <Button Text="收藏"
+                    Clicked="OnStarClicked"
+                    BackgroundColor="#FFC107"
+                    TextColor="Black"
+                    Margin="10,0,0,0"
+                    Padding="15,8">
+                <Button.ImageSource>
+                    <FontImageSource Glyph="&#xE734;"
+                                     FontFamily="Segoe MDL2 Assets"
+                                     Color="Black" />
+                </Button.ImageSource>
+            </Button>
+            
+            <Button Text="标记未读"
+                    Clicked="OnMarkUnreadClicked"
+                    BackgroundColor="#17A2B8"
+                    TextColor="White"
+                    Margin="10,0,0,0"
+                    Padding="15,8">
+                <Button.ImageSource>
+                    <FontImageSource Glyph="&#xE73E;"
+                                     FontFamily="Segoe MDL2 Assets"
+                                     Color="White" />
+                </Button.ImageSource>
+            </Button>
+            
+        </HorizontalStackLayout>
+        
+        <!-- 文章内容 -->
+        <WebView x:Name="ArticleWebView"
+                 Grid.Row="1"
+                 HorizontalOptions="FillAndExpand"
+                 VerticalOptions="FillAndExpand" />
+        
+    </Grid>
+    
+</ContentPage>

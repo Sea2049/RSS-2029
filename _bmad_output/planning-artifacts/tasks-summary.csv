@@ -1,0 +1,39 @@
+Task ID,Epic,Story,Title,Type,Estimate,Assignee,Dependencies,Status
+1.1.1,Epic 1,Story 1.1,初始化 Monorepo 结构,Setup,2h,Tech Lead,,Todo
+1.1.2,Epic 1,Story 1.1,配置 Frontend 项目 (React + Vite + TS),Setup,2h,Frontend Dev,1.1.1,Todo
+1.1.3,Epic 1,Story 1.1,配置 Backend 项目 (Node.js + Express + TS),Setup,2h,Backend Dev,1.1.1,Todo
+1.2.1,Epic 1,Story 1.2,实现 Backend 配置管理,Feature,1.5h,Backend Dev,1.1.3,Todo
+1.2.2,Epic 1,Story 1.2,实现 Frontend 配置管理,Feature,1h,Frontend Dev,1.1.2,Todo
+1.3.1,Epic 1,Story 1.3,实现结构化日志 (Backend),Feature,1.5h,Backend Dev,1.1.3,Todo
+2.1.1,Epic 2,Story 2.1,实现 Token 加密存储,Feature,2h,Backend Dev,1.2.1,Todo
+2.1.2,Epic 2,Story 2.1,创建 Shopify API Client,Feature,2h,Backend Dev,2.1.1,Todo
+2.2.1,Epic 2,Story 2.2,实现 GET /api/shopify/products,API,1.5h,Backend Dev,2.1.2,Todo
+2.3.1,Epic 2,Story 2.3,实现 POST /api/shopify/products,API,2h,Backend Dev,2.2.1,Todo
+3.1.1,Epic 3,Story 3.1,实现 CSV/Excel 数据上传,Feature,2h,Backend Dev,1.1.3,Todo
+3.1.2,Epic 3,Story 3.1,设计市场数据存储 Schema,Design,1h,Backend Dev,,Todo
+3.2.1,Epic 3,Story 3.2,集成 OpenAI API,Feature,1.5h,Backend Dev,1.2.1,Todo
+3.2.2,Epic 3,Story 3.2,实现选品推荐 Service,Feature,2.5h,Backend Dev,"3.1.1,3.2.1",Todo
+3.2.3,Epic 3,Story 3.2,实现 POST /api/ai/recommendations,API,1.5h,Backend Dev,3.2.2,Todo
+3.3.1,Epic 3,Story 3.3,实现智能定价 Service,Feature,2h,Backend Dev,3.2.1,Todo
+3.3.2,Epic 3,Story 3.3,实现 POST /api/ai/pricing,API,1h,Backend Dev,3.3.1,Todo
+3.4.1,Epic 3,Story 3.4,实现定价计算器 (Frontend),Feature,1.5h,Frontend Dev,1.1.2,Todo
+4.1.1,Epic 4,Story 4.1,实现标题生成 Service,Feature,1.5h,Backend Dev,3.2.1,Todo
+4.1.2,Epic 4,Story 4.1,实现 POST /api/ai/generate-title,API,1h,Backend Dev,4.1.1,Todo
+4.2.1,Epic 4,Story 4.2,实现描述生成 Service,Feature,1.5h,Backend Dev,3.2.1,Todo
+4.2.2,Epic 4,Story 4.2,实现 POST /api/ai/generate-description,API,1h,Backend Dev,4.2.1,Todo
+4.3.1,Epic 4,Story 4.3,实现标签生成 Service & API,Feature,1.5h,Backend Dev,3.2.1,Todo
+5.1.1,Epic 5,Story 5.1,实现商品编辑表单组件,Component,2h,Frontend Dev,1.1.2,Todo
+5.2.1,Epic 5,Story 5.2,实现发布前验证逻辑,Feature,1h,Frontend Dev,5.1.1,Todo
+5.2.2,Epic 5,Story 5.2,实现发布流程 UI,Feature,2h,Frontend Dev,"5.2.1,2.3.1",Todo
+5.3.1,Epic 5,Story 5.3,实现发布历史存储 (Backend),Feature,1.5h,Backend Dev,2.3.1,Todo
+5.3.2,Epic 5,Story 5.3,实现发布历史页面 (Frontend),Page,1.5h,Frontend Dev,5.3.1,Todo
+6.1.1,Epic 6,Story 6.1,实现商品推荐卡片组件,Component,2h,Frontend Dev,1.1.2,Todo
+6.1.2,Epic 6,Story 6.1,实现推荐列表页面,Page,1.5h,Frontend Dev,"3.2.3,6.1.1",Todo
+6.2.1,Epic 6,Story 6.2,实现商品详情页面,Page,1.5h,Frontend Dev,6.1.2,Todo
+6.3.1,Epic 6,Story 6.3,实现步骤进度条组件,Component,1.5h,Frontend Dev,1.1.2,Todo
+6.3.2,Epic 6,Story 6.3,实现上架工作流页面,Page,2h,Frontend Dev,"6.3.1,3.4.1,4.1.2,4.2.2,4.3.1,5.1.1,5.2.2",Todo
+6.4.1,Epic 6,Story 6.4,实现统计卡片组件,Component,1h,Frontend Dev,1.1.2,Todo
+6.4.2,Epic 6,Story 6.4,实现 Dashboard 首页,Page,1.5h,Frontend Dev,"6.4.1,5.3.1",Todo
+7.1.1,Epic 7,Story 7.1,实现 API 性能指标收集,Feature,1.5h,Backend Dev,1.3.1,Todo
+7.2.1,Epic 7,Story 7.2,集成 Sentry 错误监控,Feature,1h,Backend Dev,1.3.1,Todo
+7.2.2,Epic 7,Story 7.2,实现 AI 服务降级逻辑,Feature,1h,Backend Dev,3.2.2,Todo

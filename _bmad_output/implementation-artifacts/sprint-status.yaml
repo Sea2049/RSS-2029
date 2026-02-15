@@ -1,0 +1,110 @@
+# generated: 2026-02-14
+# project: NetNewsWire Windows
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: _bmad_output/implementation-artifacts
+
+generated: 2026-02-14
+project: NetNewsWire Windows
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad_output/implementation-artifacts
+
+development_status:
+  epic-1: review
+  1-1-create-net-maui-project-structure: review
+  1-2-configure-dependency-injection: review
+  1-3-create-sqlite-database-context: review
+  1-4-create-folder-entity-model: done
+  1-5-create-feed-entity-model: done
+  1-6-create-article-entity-model: done
+  1-7-implement-database-initialization: done
+  epic-1-retrospective: optional
+
+  epic-2: review
+  2-1-create-feed-repository: review
+  2-2-create-rss-parser-service: review
+  2-3-create-feed-service: done
+  2-4-add-feed-ui: review
+  2-5-delete-feed: review
+  2-6-edit-feed: review
+  2-7-create-folder-management: review
+  2-8-opml-import: review
+  2-9-opml-export: review
+  2-10-opml-double-click-import: review
+  2-11-manual-refresh-feeds: review
+  epic-2-retrospective: optional
+
+  epic-3: review
+  3-1-create-article-repository: review
+  3-2-create-article-service: review
+  3-3-create-three-column-layout: review
+  3-4-feed-list-view: review
+  3-5-article-list-view: review
+  3-6-article-content-view: review
+  3-7-open-in-browser: review
+  3-8-mark-article-read-unread: review
+  3-9-mark-all-read: review
+  3-10-article-filter: review
+  3-11-article-sort: review
+  3-12-accessibility-support: review
+  epic-3-retrospective: optional
+
+  epic-4: review
+  4-1-first-launch-detection-service: review
+  4-2-welcome-wizard-page: review
+  4-3-default-feeds-selection: review
+  4-4-welcome-opml-import: review
+  4-5-skip-welcome-wizard: review
+  4-6-user-friendly-error-messages: review
+  epic-4-retrospective: optional
+
+  epic-5: review
+  5-1-create-tray-icon-service: review
+  5-2-minimize-to-tray: review
+  5-3-tray-context-menu: review
+  5-4-tray-mark-all-read: review
+  5-5-tray-refresh-feeds: review
+  5-6-tray-exit-app: review
+  5-7-auto-start-on-boot: review
+  5-8-tray-new-article-notification: review
+  epic-5-retrospective: optional
+
+  epic-6: review
+  6-1-create-background-refresh-service: review
+  6-2-enable-disable-background-refresh: review
+  6-3-configure-refresh-interval: review
+  6-4-background-refresh-resource-control: review
+  6-5-display-new-article-count: review
+  6-6-background-service-stability: review
+  6-7-network-retry-strategy: review
+  epic-6-retrospective: optional
+
+  epic-7: review
+  7-1-offline-article-cache: review
+  7-2-offline-feed-management: review
+  7-3-view-data-storage-location: review
+  7-4-backup-database: review
+  7-5-restore-database: review
+  7-6-data-persistence-guarantee: review
+  7-7-clear-cache-data: review
+  epic-7-retrospective: optional
+
+  epic-8: review
+  8-1-create-update-check-service: review
+  8-2-auto-check-update-on-startup: review
+  8-3-manual-check-update: review
+  8-4-download-update-package: review
+  8-5-install-update: review
+  8-6-view-version-info: review
+  epic-8-retrospective: optional
+
+  epic-9: review
+  9-1-create-settings-service: review
+  9-2-create-settings-page-ui: review
+  9-3-configure-refresh-frequency: review
+  9-4-configure-auto-start: review
+  9-5-configure-close-button-behavior: review
+  9-6-configure-default-feed-category: review
+  9-7-settings-page-response-feedback: review
+  epic-9-retrospective: optional
